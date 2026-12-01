@@ -266,3 +266,16 @@ CREATE TABLE IF NOT EXISTS namecheap_renewals (
 CREATE INDEX IF NOT EXISTS idx_namecheap_renewals_days ON namecheap_renewals(days_until_renewal);
 CREATE INDEX IF NOT EXISTS idx_namecheap_renewals_status ON namecheap_renewals(renewal_status);
 CREATE INDEX IF NOT EXISTS idx_namecheap_renewals_reminder ON namecheap_renewals(reminder_sent);
+
+CREATE TABLE IF NOT EXISTS legal_consents (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  email TEXT NOT NULL,
+  terms_version TEXT NOT NULL,
+  privacy_version TEXT NOT NULL,
+  ip_address TEXT,
+  user_agent TEXT,
+  accepted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_legal_consents_email ON legal_consents(email);
+CREATE INDEX IF NOT EXISTS idx_legal_consents_user ON legal_consents(user_id);

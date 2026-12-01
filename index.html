@@ -457,8 +457,16 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2025 Kasanja Children's Home (KCH) · KCH · Reg No. 80034171508275 · Uganda</span>
-        <span>Together for every child's dignity.</span>
+        <span>© 2026 Kasanja Children's Home (KCH) · Reg No. 80034171508275 · Uganda</span>
+        <div class="footer-legal-links">
+          <button type="button" class="footer-legal-link" onclick="openLegalModal('terms')">Terms of Service</button>
+          <span aria-hidden="true">&middot;</span>
+          <button type="button" class="footer-legal-link" onclick="openLegalModal('privacy')">Privacy Policy</button>
+          <span aria-hidden="true">&middot;</span>
+          <button type="button" class="footer-legal-link" onclick="openLegalModal('cookies')">Cookie Policy</button>
+          <span aria-hidden="true">&middot;</span>
+          <button type="button" class="footer-legal-link" onclick="openCookieSettings()">Cookie Settings</button>
+        </div>
       </div>
     </div>
   </footer>
@@ -1074,8 +1082,9 @@
 
         <div class="brand-bottom">
           &copy; 2026 Kasanja Children's Home (KCH) &middot;
-          <a href="#">Privacy</a> &middot;
-          <a href="#">Terms</a>
+          <a href="#privacy-policy" id="login-privacy-link" onclick="event.preventDefault(); openLegalModal('privacy')">Privacy</a> &middot;
+          <a href="#terms-of-service" id="login-terms-link" onclick="event.preventDefault(); openLegalModal('terms')">Terms</a> &middot;
+          <a href="#cookie-settings" id="login-cookie-link" onclick="event.preventDefault(); openCookieSettings()">Cookies</a>
         </div>
       </div>
 
@@ -1171,7 +1180,12 @@
           <div><span>03</span><p>Receive meaningful updates from KCH</p></div>
         </div>
       </div>
-      <div class="brand-bottom">&copy; 2026 Kasanja Children's Home</div>
+      <div class="brand-bottom">
+        &copy; 2026 Kasanja Children's Home &middot;
+        <a href="#privacy-policy" onclick="event.preventDefault(); openLegalModal('privacy')">Privacy</a> &middot;
+        <a href="#terms-of-service" onclick="event.preventDefault(); openLegalModal('terms')">Terms</a> &middot;
+        <a href="#cookie-settings" onclick="event.preventDefault(); openCookieSettings()">Cookies</a>
+      </div>
     </div>
 
     <div class="auth-form-panel register-form-panel">
@@ -1222,10 +1236,13 @@
             </select>
           </div>
 
-          <label class="register-terms" for="reg-terms">
-            <input type="checkbox" id="reg-terms" required>
-            <span>I agree to the <a href="#" onclick="return false">Terms of Service</a> and <a href="#" onclick="return false">Privacy Policy</a>.</span>
-          </label>
+          <div class="register-terms-wrap" id="register-terms-wrap">
+            <label class="register-terms" for="reg-terms">
+              <input type="checkbox" id="reg-terms" name="acceptedTerms" aria-describedby="reg-terms-error" required>
+              <span>I agree to the <a href="#terms-of-service" id="reg-terms-link" onclick="event.preventDefault(); event.stopPropagation(); openLegalModal('terms', { showAgreeButton: true });">Terms of Service</a> and <a href="#privacy-policy" id="reg-privacy-link" onclick="event.preventDefault(); event.stopPropagation(); openLegalModal('privacy', { showAgreeButton: true });">Privacy Policy</a> (effective Dec 1, 2026).</span>
+            </label>
+            <div class="register-terms-error" id="reg-terms-error" role="alert" aria-live="polite"></div>
+          </div>
 
           <button type="submit" class="btn-submit">Create Account</button>
         </form>
@@ -3044,6 +3061,56 @@
       </div>
     </div>
   </div>
+</div>
+
+<!-- ===== COOKIE CONSENT ===== -->
+<section class="cookie-banner" id="cookie-banner" aria-labelledby="cookie-banner-title" hidden>
+  <div class="cookie-banner-copy">
+    <h2 id="cookie-banner-title">Your privacy matters</h2>
+    <p>We use necessary cookies to keep this website working and remember your cookie choice. Optional cookies are off unless you allow them. <button type="button" class="cookie-text-link" onclick="openLegalModal('cookies')">Read our Cookie Policy</button>.</p>
+  </div>
+  <div class="cookie-banner-actions">
+    <button type="button" class="cookie-button cookie-button-secondary" onclick="openCookieSettings()">Cookie settings</button>
+    <button type="button" class="cookie-button cookie-button-secondary" onclick="rejectOptionalCookies()">Reject optional</button>
+    <button type="button" class="cookie-button cookie-button-primary" onclick="acceptOptionalCookies()">Accept all</button>
+  </div>
+</section>
+
+<div class="cookie-settings-overlay" id="cookie-settings-overlay" onclick="if(event.target===this)closeCookieSettings()" hidden>
+  <section class="cookie-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="cookie-settings-title" aria-describedby="cookie-settings-description">
+    <button type="button" class="legal-close-button" onclick="closeCookieSettings()" aria-label="Close cookie settings">&times;</button>
+    <span class="legal-eyebrow">Privacy preferences</span>
+    <h2 id="cookie-settings-title">Cookie settings</h2>
+    <p id="cookie-settings-description">Choose whether to allow optional cookies. Your choice is saved for 180 days and can be changed here at any time.</p>
+    <div class="cookie-category">
+      <div><h3>Necessary cookies</h3><p>Required for core site functions, security, and remembering this choice. These cannot be switched off.</p></div>
+      <label class="cookie-toggle"><input type="checkbox" checked disabled aria-label="Necessary cookies are always active"><span>Always on</span></label>
+    </div>
+    <div class="cookie-category">
+      <div><h3>Functional cookies</h3><p>Remember optional preferences that make the site more convenient. No extra functional cookie is currently used.</p></div>
+      <label class="cookie-toggle"><input type="checkbox" id="cookie-functional"><span class="sr-only">Allow functional cookies</span></label>
+    </div>
+    <div class="cookie-category">
+      <div><h3>Analytics cookies</h3><p>Would help us understand site usage. KCH does not currently use analytics cookies or load an analytics service.</p></div>
+      <label class="cookie-toggle"><input type="checkbox" id="cookie-analytics"><span class="sr-only">Allow analytics cookies</span></label>
+    </div>
+    <div class="cookie-settings-actions">
+      <button type="button" class="cookie-button cookie-button-secondary" onclick="rejectOptionalCookies()">Reject optional</button>
+      <button type="button" class="cookie-button cookie-button-primary" onclick="saveCookiePreferences()">Save choices</button>
+    </div>
+  </section>
+</div>
+
+<div class="legal-overlay" id="legal-overlay" onclick="if(event.target===this)closeLegalModal()" hidden>
+  <section class="legal-dialog" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+    <button type="button" class="legal-close-button" onclick="closeLegalModal()" aria-label="Close">&times;</button>
+    <span class="legal-eyebrow">Kasanja Children's Home</span>
+    <h2 id="legal-modal-title"></h2>
+    <div class="legal-modal-content" id="legal-modal-content"></div>
+    <div class="legal-modal-actions">
+      <button type="button" class="cookie-button cookie-button-primary" onclick="closeLegalModal()">Close</button>
+    </div>
+  </section>
 </div>
 
 <!-- ===== DATA MIGRATION SCRIPT ===== -->

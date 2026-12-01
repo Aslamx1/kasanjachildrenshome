@@ -4167,6 +4167,16 @@
   text-decoration: underline;
 }
 
+.register-terms-error {
+  margin: -12px 0 12px;
+  color: #c0392b;
+  font-size: 12px;
+}
+
+.register-terms-error:empty {
+  display: none;
+}
+
 .register-form-panel {
   overflow-y: auto;
 }

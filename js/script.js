@@ -14,6 +14,7 @@ const roleLoginProfiles = {
 // ===== INITIALIZATION =====
 document.addEventListener('DOMContentLoaded', () => {
   initAuth();
+  initCookieConsent();
   initScrollEffects();
   initRippleEffects();
   initFormEnhancements();
@@ -121,6 +122,8 @@ async function handleRegister(event) {
   }
 
   if (!agreedTerms) {
+    const termsError = document.getElementById('reg-terms-error');
+    if (termsError) termsError.textContent = 'Please agree to both documents before creating an account.';
     showToast(' Please agree to the terms and privacy policy', 'error');
     return;
   }
@@ -130,8 +133,14 @@ async function handleRegister(event) {
     btn.disabled = true;
     btn.textContent = 'Creating account...';
 
+    const legalResponse = await fetch(`${API_BASE}/auth/legal`);
+    const legalVersions = await legalResponse.json();
+    if (!legalResponse.ok || !legalVersions.termsVersion || !legalVersions.privacyVersion) {
+      throw new Error(legalVersions.message || 'Could not load the current legal document versions.');
+    }
+
     // Call real signup API
-    const response = await fetch('/api/auth/signup', {
+    const response = await fetch(`${API_BASE}/auth/signup`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -139,7 +148,10 @@ async function handleRegister(event) {
         lastName,
         email,
         password,
-        joinAs
+        joinAs,
+        acceptedTerms: true,
+        termsVersion: legalVersions.termsVersion,
+        privacyVersion: legalVersions.privacyVersion
       })
     });
 
@@ -196,6 +208,193 @@ function handleLogout() {
   showToast('You have been logged out.', 'success');
   showPage('home');
 }
+
+// ===== COOKIE CONSENT & LEGAL DOCUMENTS =====
+const legalDocuments = {
+  terms: {
+    title: 'Terms of Service',
+    content: `<p><strong>Effective date: December 1, 2026</strong></p>
+      <p>These terms apply when you use the Kasanja Children's Home (KCH) website or create an account. By creating an account, you confirm that you have read and agree to these terms and our Privacy Policy.</p>
+      <h3>Using this website</h3>
+      <p>Please provide accurate information, keep your login details secure, and use the website lawfully. Do not misuse the website, interfere with its operation, or attempt to access another person's account.</p>
+      <h3>Donations and account information</h3>
+      <p>Information about KCH's work is provided for general information. Donation options and payment availability are subject to the instructions shown when you donate. Do not send payment card details by email or through an unapproved form. Creating an account does not create a sponsorship, employment, or volunteer agreement.</p>
+      <h3>Content and child safeguarding</h3>
+      <p>Website text, photographs, and other materials are provided by or for KCH. Do not copy or reuse them without permission. Do not use this website to identify, contact, or otherwise put a child or vulnerable person at risk.</p>
+      <h3>Availability and changes</h3>
+      <p>We may update, suspend, or remove website features to maintain the service or protect users. We will update these terms when they materially change and show the effective date above. Continued use after an update means you accept the revised terms where applicable.</p>
+      <h3>Contact</h3>
+      <p>Questions about these terms? Contact Kasanja Children's Home at kasanjachildrenshome@gmail.com.</p>`
+  },
+  privacy: {
+    title: 'Privacy Policy',
+    content: `<p><strong>Effective date: December 1, 2026</strong></p>
+      <p>Kasanja Children's Home (KCH) respects your privacy. This policy explains what information this website may collect, why it is used, and the choices available to you.</p>
+      <h3>Information we collect</h3>
+      <p>If you create an account, we collect your name, email address, account type, and password (stored as a protected hash). When you contact us, make a donation, or use another feature, we may receive the information you choose to provide. For account consent records, we record the accepted Terms and Privacy Policy versions and acceptance time; the server may also record your IP address and browser user-agent for audit purposes.</p>
+      <h3>How we use information</h3>
+      <p>We use information to operate accounts and website features, respond to requests, administer donations and programs, protect the service, and keep records of legal-document acceptance. We do not sell personal information.</p>
+      <h3>Children's information</h3>
+      <p>This public website is not a channel for collecting personal information directly from children. KCH takes care to protect the identity and safety of children represented in its programs; please do not use the website to disclose or seek sensitive information about a child.</p>
+      <h3>Sharing, storage, and retention</h3>
+      <p>Information may be processed by service providers that host or operate the website, or disclosed when required to protect people, comply with law, or respond to a valid request. We retain information for as long as needed for the purposes above and applicable recordkeeping obligations, then delete or de-identify it where practical.</p>
+      <h3>Your choices and contact</h3>
+      <p>You may contact us to request access to or correction of information associated with your account, or to ask a privacy question. Contact kasanjachildrenshome@gmail.com. Some information may need to be retained for security or recordkeeping.</p>`
+  },
+  cookies: {
+    title: 'Cookie Policy',
+    content: `<p><strong>Effective date: December 1, 2026</strong></p>
+      <p>Cookies are small files stored by your browser. KCH uses necessary cookies to provide core website functions, including the secure sign-in session and saving your cookie preference for up to 180 days. If your browser blocks cookies, the preference is saved in browser storage instead.</p>
+      <h3>Optional cookies</h3>
+      <p>Functional cookies can remember optional preferences; no additional functional cookie is currently used. KCH does not currently use analytics cookies or load an analytics service. The optional analytics preference is provided for your control and will not activate tracking unless such a service is introduced with appropriate consent.</p>
+      <h3>Manage your choice</h3>
+      <p>You can accept or reject optional cookies in the cookie notice, or change your choice at any time using Cookie Settings in the website footer. Necessary cookies cannot be disabled through these settings because the website needs them to operate.</p>
+      <p>For more information about personal information, read our Privacy Policy or contact kasanjachildrenshome@gmail.com.</p>`
+  }
+};
+
+const COOKIE_CONSENT_KEY = 'kch_cookie_consent';
+const COOKIE_CONSENT_MAX_AGE_SECONDS = 180 * 24 * 60 * 60;
+
+function parseCookieConsent(value) {
+  try {
+    const consent = JSON.parse(value);
+    if (!consent || consent.necessary !== true) return null;
+    if (consent.expiresAt && Number(consent.expiresAt) <= Date.now()) return null;
+    return consent;
+  } catch (error) {
+    return null;
+  }
+}
+
+function getSavedCookieConsent() {
+  try {
+    const prefix = `${COOKIE_CONSENT_KEY}=`;
+    const consentCookie = document.cookie.split(';').map(part => part.trim())
+      .find(part => part.startsWith(prefix));
+    if (consentCookie) {
+      const cookieConsent = parseCookieConsent(decodeURIComponent(consentCookie.slice(prefix.length)));
+      if (cookieConsent) return cookieConsent;
+    }
+  } catch (error) {
+    console.warn('Could not read cookie preferences from the cookie store:', error);
+  }
+
+  try {
+    return parseCookieConsent(localStorage.getItem(COOKIE_CONSENT_KEY));
+  } catch (error) {
+    console.warn('Could not read cookie preferences from browser storage:', error);
+    return null;
+  }
+}
+
+function initCookieConsent() {
+  const termsCheckbox = document.getElementById('reg-terms');
+  termsCheckbox?.addEventListener('change', () => {
+    const termsError = document.getElementById('reg-terms-error');
+    if (termsError) termsError.textContent = '';
+  });
+
+  const banner = document.getElementById('cookie-banner');
+  if (!banner) return;
+  const savedConsent = getSavedCookieConsent();
+  if (savedConsent) {
+    banner.hidden = true;
+    return;
+  }
+  banner.hidden = false;
+}
+
+function openLegalModal(type, options = {}) {
+  const documentInfo = legalDocuments[type];
+  const overlay = document.getElementById('legal-overlay');
+  if (!documentInfo || !overlay) return;
+
+  document.getElementById('legal-modal-title').textContent = documentInfo.title;
+  document.getElementById('legal-modal-content').innerHTML = documentInfo.content;
+  const closeButton = overlay.querySelector('.legal-modal-actions button');
+  closeButton.textContent = options.showAgreeButton ? "I've read this" : 'Close';
+  overlay.hidden = false;
+  closeButton.focus();
+}
+
+function closeLegalModal() {
+  const overlay = document.getElementById('legal-overlay');
+  if (overlay) overlay.hidden = true;
+}
+
+function openCookieSettings() {
+  const overlay = document.getElementById('cookie-settings-overlay');
+  if (!overlay) return;
+
+  const consent = getSavedCookieConsent() || {};
+  document.getElementById('cookie-functional').checked = consent.functional === true;
+  document.getElementById('cookie-analytics').checked = consent.analytics === true;
+  overlay.hidden = false;
+  overlay.querySelector('button').focus();
+}
+
+function closeCookieSettings() {
+  const overlay = document.getElementById('cookie-settings-overlay');
+  if (overlay) overlay.hidden = true;
+}
+
+function acceptOptionalCookies() {
+  document.getElementById('cookie-functional').checked = true;
+  document.getElementById('cookie-analytics').checked = true;
+  saveCookiePreferences();
+}
+
+function rejectOptionalCookies() {
+  document.getElementById('cookie-functional').checked = false;
+  document.getElementById('cookie-analytics').checked = false;
+  saveCookiePreferences();
+}
+
+function saveCookiePreferences() {
+  const consent = {
+    necessary: true,
+    functional: document.getElementById('cookie-functional').checked,
+    analytics: document.getElementById('cookie-analytics').checked,
+    version: '2026-12-01',
+    updatedAt: new Date().toISOString(),
+    expiresAt: Date.now() + COOKIE_CONSENT_MAX_AGE_SECONDS * 1000
+  };
+  const serializedConsent = JSON.stringify(consent);
+  let cookieSaved = false;
+  let storageSaved = false;
+
+  try {
+    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${COOKIE_CONSENT_KEY}=${encodeURIComponent(serializedConsent)}; Max-Age=${COOKIE_CONSENT_MAX_AGE_SECONDS}; Path=/; SameSite=Lax${secure}`;
+    cookieSaved = getSavedCookieConsent()?.updatedAt === consent.updatedAt;
+  } catch (error) {
+    console.warn('Could not save cookie preferences as a cookie:', error);
+  }
+
+  try {
+    localStorage.setItem(COOKIE_CONSENT_KEY, serializedConsent);
+    storageSaved = localStorage.getItem(COOKIE_CONSENT_KEY) === serializedConsent;
+  } catch (error) {
+    console.warn('Could not save cookie preferences in browser storage:', error);
+  }
+
+  if (!cookieSaved && !storageSaved) {
+    showToast('Your browser blocked saving cookie preferences. Please allow site storage and try again.', 'error');
+    return;
+  }
+
+  const banner = document.getElementById('cookie-banner');
+  if (banner) banner.hidden = true;
+  closeCookieSettings();
+  showToast('Your cookie preferences have been saved on this device.', 'success');
+}
+
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  closeLegalModal();
+  closeCookieSettings();
+});
 
 // ===== UI ENHANCEMENTS =====
 function shakeElement(element) {

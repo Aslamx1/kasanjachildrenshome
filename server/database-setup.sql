@@ -279,4 +279,19 @@ CREATE TABLE IF NOT EXISTS namecheap_renewals (
   INDEX idx_reminder (reminder_sent)
 );
 
+-- Create legal_consents table (audit trail for Terms of Service & Privacy Policy acceptance)
+CREATE TABLE IF NOT EXISTS legal_consents (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  user_id INT NULL,
+  email VARCHAR(255) NOT NULL,
+  terms_version VARCHAR(32) NOT NULL,
+  privacy_version VARCHAR(32) NOT NULL,
+  ip_address VARCHAR(64),
+  user_agent VARCHAR(255),
+  accepted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_legal_email (email),
+  INDEX idx_legal_user (user_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 SELECT 'Database schema ready. Create the first admin with npm run create-admin.' AS setup_status;

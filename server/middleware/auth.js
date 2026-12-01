@@ -1,9 +1,28 @@
 const jwt = require('jsonwebtoken');
 const { getRuntimeValue } = require('../config/runtime-env');
 
-// Verify JWT Token
+const parseCookies = (cookieHeader = '') => {
+  const cookies = {};
+  for (const part of String(cookieHeader).split(';')) {
+    const eqIndex = part.indexOf('=');
+    if (eqIndex === -1) continue;
+    const key = part.slice(0, eqIndex).trim();
+    const value = part.slice(eqIndex + 1).trim();
+    if (!key) continue;
+    try {
+      cookies[key] = decodeURIComponent(value);
+    } catch {
+      cookies[key] = value;
+    }
+  }
+  return cookies;
+};
+
+// Verify JWT Token (from Authorization Bearer header or HttpOnly kch_auth cookie)
 const verifyToken = (req, res, next) => {
-  const token = req.headers.authorization?.split(' ')[1];
+  const bearerToken = req.headers.authorization?.split(' ')[1];
+  const cookieToken = parseCookies(req.headers.cookie).kch_auth;
+  const token = bearerToken || cookieToken;
 
   if (!token) {
     return res.status(401).json({ message: 'No token provided' });
