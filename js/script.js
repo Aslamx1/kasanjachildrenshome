@@ -698,18 +698,19 @@ function showAdmin(id, trigger) {
   if (id === 'blog') renderAdminBlogPosts();
 }
 
-function showPortal(id, trigger) {
-  const activeTrigger = trigger || (typeof event !== 'undefined' ? (event.currentTarget || event.target) : null);
+function showPortal(id) {
   const donorPage = document.getElementById('page-donor');
-  document.querySelectorAll('#page-donor .admin-view-3d, .portal-page').forEach(p => p.classList.remove('active'));
-  donorPage?.querySelectorAll('.portal-sidebar-link, .nav-btn-3d').forEach(l => l.classList.remove('active'));
+  donorPage?.querySelectorAll('.admin-view-3d, .portal-page').forEach(view => view.classList.remove('active'));
   const el = document.getElementById('pp-' + id);
   if (el) el.classList.add('active');
-  if (activeTrigger) activeTrigger.classList.add('active');
-  if (!activeTrigger) {
-    const navButton = donorPage?.querySelector(`.nav-btn-3d[onclick*="showPortal('${id}')"]`);
-    if (navButton) navButton.classList.add('active');
-  }
+  donorPage?.querySelectorAll('[data-portal]').forEach(button => {
+    const active = button.dataset.portal === id;
+    button.classList.toggle('active', active);
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+  donorPage?.querySelector('.donor-account-main')?.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   if (!accountDashboardData) loadAccountDashboard();
 }
 
