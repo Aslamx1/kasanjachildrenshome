@@ -1,5 +1,8 @@
 ﻿// ===== GLOBAL STATE =====
 let currentUser = null;
+let accountDashboardData = null;
+let accountDashboardRequest = null;
+let accountDashboardGeneration = 0;
 let selectedLoginRole = 'admin';
 let payAmount = 25000;
 let payMethod = 'mtn';
@@ -161,6 +164,7 @@ async function handleRegister(event) {
     if (response.ok && data?.token && data?.user) {
       // Save token and user to localStorage
       authToken = data.token;
+      currentUser = data.user;
       localStorage.setItem('kch_token', data.token);
       localStorage.setItem('kch_user', JSON.stringify(data.user));
       
@@ -168,7 +172,7 @@ async function handleRegister(event) {
       
       // Redirect to dashboard
       setTimeout(() => {
-        showPage('dashboard');
+        showPage(data.user.role);
         initAuth();
       }, 500);
     } else {
@@ -203,11 +207,21 @@ function handleSocialLogin(provider) {
   showToast(`${provider} sign-in is not configured.`, 'error');
 }
 
-function handleLogout() {
-  currentUser = null;
-  localStorage.removeItem('kch_user');
-  showToast('You have been logged out.', 'success');
-  showPage('home');
+async function handleLogout() {
+  try {
+    if (authToken) await apiCall('/auth/logout', 'POST');
+  } catch (error) {
+    console.error('Logout request failed:', error);
+  } finally {
+    accountDashboardGeneration += 1;
+    accountDashboardRequest = null;
+    accountDashboardData = null;
+    currentUser = null;
+    logoutUser();
+    resetAccountDashboard();
+    showToast('You have been logged out.', 'success');
+    showPage('home');
+  }
 }
 
 // ===== COOKIE CONSENT & LEGAL DOCUMENTS =====
@@ -596,6 +610,7 @@ function showPage(id) {
   if (isTransitioning) return;
   isTransitioning = true;
 
+  document.querySelectorAll('.portal-page').forEach(page => page.classList.remove('active'));
   document.querySelectorAll('.page').forEach(p => {
     p.classList.remove('active');
     p.style.opacity = '0';
@@ -652,6 +667,7 @@ function showPage(id) {
   
   if (id === 'donor') showPortal('overview');
   if (id === 'admin') showAdmin('overview');
+  if (id === 'donor' || id === 'volunteer') loadAccountDashboard();
   if (id === 'blog') renderBlogPosts();
   if (id === 'engineer') updateEngineerStatus();
 
@@ -680,7 +696,7 @@ function showAdmin(id, trigger) {
 function showPortal(id, trigger) {
   const activeTrigger = trigger || (typeof event !== 'undefined' ? (event.currentTarget || event.target) : null);
   const donorPage = document.getElementById('page-donor');
-  donorPage?.querySelectorAll('.portal-page, .admin-view-3d').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('#page-donor .admin-view-3d, .portal-page').forEach(p => p.classList.remove('active'));
   donorPage?.querySelectorAll('.portal-sidebar-link, .nav-btn-3d').forEach(l => l.classList.remove('active'));
   const el = document.getElementById('pp-' + id);
   if (el) el.classList.add('active');
@@ -689,6 +705,218 @@ function showPortal(id, trigger) {
     const navButton = donorPage?.querySelector(`.nav-btn-3d[onclick*="showPortal('${id}')"]`);
     if (navButton) navButton.classList.add('active');
   }
+  if (!accountDashboardData) loadAccountDashboard();
+}
+
+async function loadAccountDashboard() {
+  if (accountDashboardRequest) return accountDashboardRequest;
+
+  const generation = ++accountDashboardGeneration;
+  const isVolunteerPage = document.getElementById('page-volunteer')?.classList.contains('active');
+  const message = document.getElementById(isVolunteerPage ? 'volunteer-record-message' : 'donor-dashboard-message');
+  resetAccountDashboard();
+  try {
+    accountDashboardRequest = fetchMyAccountDashboard();
+    const data = await accountDashboardRequest;
+    if (generation !== accountDashboardGeneration) return null;
+    accountDashboardData = data;
+    if (data.profile?.role === 'volunteer') renderVolunteerDashboard(data);
+    else renderDonorDashboard(data);
+    if (message) message.hidden = data.profile?.role !== 'volunteer';
+    if (message) message.classList.remove('is-error');
+    return data;
+  } catch (error) {
+    if (generation !== accountDashboardGeneration) return null;
+    if (message) {
+      message.hidden = false;
+      message.textContent = `Your account data could not be loaded: ${error.message}`;
+      message.classList.add('is-error');
+    }
+    console.error('Loading account dashboard failed:', error);
+    return null;
+  } finally {
+    if (generation === accountDashboardGeneration) accountDashboardRequest = null;
+  }
+}
+
+function resetAccountDashboard() {
+  ['donor-total-giving', 'donor-donation-count', 'donor-sponsorship-count',
+    'volunteer-hours', 'volunteer-record-status', 'volunteer-last-visit'].forEach(id => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = '—';
+  });
+  ['donor-account-name', 'volunteer-account-name'].forEach(id => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = '';
+  });
+  const donorAvatar = document.getElementById('donor-avatar');
+  const volunteerAvatar = document.getElementById('volunteer-avatar');
+  const welcome = document.getElementById('donor-welcome-copy');
+  if (donorAvatar) donorAvatar.textContent = 'K';
+  if (volunteerAvatar) volunteerAvatar.textContent = 'V';
+  if (welcome) welcome.textContent = 'Your giving and sponsorship records from KCH.';
+  const volunteerStatus = document.getElementById('volunteer-status-label');
+  if (volunteerStatus) volunteerStatus.textContent = 'Signed in';
+  const recentRows = document.getElementById('donor-recent-donations');
+  if (recentRows) recentRows.innerHTML = '<tr><td colspan="4">Loading donation records…</td></tr>';
+  const historyRows = document.getElementById('donor-donation-history');
+  if (historyRows) historyRows.innerHTML = '<tr><td colspan="5">Loading donation records…</td></tr>';
+  ['donor-sponsorship-preview', 'donor-child-details', 'donor-sponsorship-details'].forEach(id => {
+    const element = document.getElementById(id);
+    if (element) element.innerHTML = '<p>Loading sponsorship records…</p>';
+  });
+  const donorMessage = document.getElementById('donor-dashboard-message');
+  if (donorMessage) {
+    donorMessage.hidden = false;
+    donorMessage.classList.remove('is-error');
+    donorMessage.textContent = 'Loading your account records…';
+  }
+  const volunteerMessage = document.getElementById('volunteer-record-message');
+  if (volunteerMessage) {
+    volunteerMessage.classList.remove('is-error');
+    volunteerMessage.textContent = 'Loading your volunteer record…';
+  }
+}
+
+function renderDonorDashboard(data) {
+  const profile = data.profile || {};
+  const summary = data.summary || {};
+  const name = String(profile.name || 'Supporter').trim();
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'K';
+  const accountName = document.getElementById('donor-account-name');
+  const avatar = document.getElementById('donor-avatar');
+  const welcome = document.getElementById('donor-welcome-copy');
+  if (accountName) accountName.textContent = name;
+  if (avatar) avatar.textContent = initials;
+  if (welcome) welcome.textContent = `Welcome, ${name.split(' ')[0]}. Here is the impact recorded for your account.`;
+
+  const totalGiving = document.getElementById('donor-total-giving');
+  if (totalGiving) {
+    const totals = (summary.receivedByCurrency || []).map(item =>
+      formatAccountMoney(item.amount, item.currency)
+    );
+    totalGiving.textContent = totals.length ? totals.join(' · ') : 'UGX 0';
+  }
+  const donationCount = document.getElementById('donor-donation-count');
+  if (donationCount) donationCount.textContent = String(summary.donations || 0);
+  const sponsorshipCount = document.getElementById('donor-sponsorship-count');
+  if (sponsorshipCount) sponsorshipCount.textContent = String(summary.activeSponsorships || 0);
+
+  const donations = Array.isArray(data.donations) ? data.donations : [];
+  const recentRows = document.getElementById('donor-recent-donations');
+  if (recentRows) {
+    recentRows.innerHTML = donations.length
+      ? donations.slice(0, 5).map(donation => `
+        <tr>
+          <td>${escapeHTML(formatAccountDate(donation.donation_date))}</td>
+          <td>${escapeHTML(formatAccountMoney(donation.amount, donation.currency))}</td>
+          <td>${escapeHTML(formatDonationMethod(donation.method))}</td>
+          <td><span class="donor-status-badge ${donationStatusClass(donation.status)}">${escapeHTML(donation.status || 'Unknown')}</span></td>
+        </tr>
+      `).join('')
+      : '<tr><td colspan="4" class="donor-empty-cell">No donation records are linked to your account yet.</td></tr>';
+  }
+
+  const historyRows = document.getElementById('donor-donation-history');
+  if (historyRows) {
+    historyRows.innerHTML = donations.length
+      ? donations.map(donation => `
+        <tr>
+          <td>${escapeHTML(formatAccountDate(donation.donation_date))}</td>
+          <td>${escapeHTML(formatAccountMoney(donation.amount, donation.currency))}</td>
+          <td>${escapeHTML(formatDonationMethod(donation.method))}</td>
+          <td>#${escapeHTML(String(donation.id))}</td>
+          <td><span class="donor-status-badge ${donationStatusClass(donation.status)}">${escapeHTML(donation.status || 'Unknown')}</span></td>
+        </tr>
+      `).join('')
+      : '<tr><td colspan="5" class="donor-empty-cell">No donation records are linked to your account yet.</td></tr>';
+  }
+
+  const sponsorships = Array.isArray(data.sponsorships) ? data.sponsorships : [];
+  renderSponsorshipRecords('donor-sponsorship-preview', sponsorships, 'No sponsorship records are linked to your account yet.');
+  renderSponsorshipRecords('donor-child-details', sponsorships, 'No sponsored children are linked to your account yet.');
+  renderSponsorshipRecords('donor-sponsorship-details', sponsorships, 'No sponsorship records are linked to your account yet.');
+}
+
+function renderVolunteerDashboard(data) {
+  const profile = data.profile || {};
+  const name = String(profile.name || 'Volunteer').trim();
+  const record = data.volunteer;
+  const nameElement = document.getElementById('volunteer-account-name');
+  const avatar = document.getElementById('volunteer-avatar');
+  const statusElement = document.getElementById('volunteer-status-label');
+  const hoursElement = document.getElementById('volunteer-hours');
+  const recordStatus = document.getElementById('volunteer-record-status');
+  const lastVisit = document.getElementById('volunteer-last-visit');
+  const message = document.getElementById('volunteer-record-message');
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'V';
+
+  if (nameElement) nameElement.textContent = name;
+  if (avatar) avatar.textContent = initials;
+  if (statusElement) statusElement.textContent = record?.status || 'Not linked';
+  if (hoursElement) hoursElement.textContent = record ? String(Number(record.hours_contributed || 0)) : '—';
+  if (recordStatus) recordStatus.textContent = record?.status || 'Not linked';
+  if (lastVisit) lastVisit.textContent = record?.last_visit_date ? formatAccountDate(record.last_visit_date) : 'Not recorded';
+  if (message) {
+    message.textContent = record
+      ? 'This information comes from your volunteer record. Project assignments and opportunities are not currently stored in the account system.'
+      : 'No volunteer record is linked to this email yet. Contact KCH to have your profile connected.';
+  }
+}
+
+function renderSponsorshipRecords(containerId, sponsorships, emptyMessage) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  if (!sponsorships.length) {
+    container.innerHTML = `<p class="donor-empty-state">${escapeHTML(emptyMessage)}</p>`;
+    return;
+  }
+  container.innerHTML = sponsorships.map(sponsorship => `
+    <article class="donor-record-card">
+      <div class="donor-record-card-heading">
+        <div>
+          <h3>${escapeHTML(sponsorship.child_name || 'Child details not available')}</h3>
+          <p>${sponsorship.child_age ? `Age ${escapeHTML(String(sponsorship.child_age))}` : 'Age not recorded'}</p>
+        </div>
+        <span class="donor-status-badge ${donationStatusClass(sponsorship.status)}">${escapeHTML(sponsorship.status || 'Unknown')}</span>
+      </div>
+      <dl>
+        <div><dt>Monthly amount recorded</dt><dd>${sponsorship.monthly_amount == null ? 'Not recorded' : escapeHTML(formatAccountMoney(sponsorship.monthly_amount, 'UGX'))}</dd></div>
+        <div><dt>Started</dt><dd>${escapeHTML(formatAccountDate(sponsorship.start_date))}</dd></div>
+      </dl>
+    </article>
+  `).join('');
+}
+
+function formatAccountMoney(amount, currency) {
+  const value = Number(amount);
+  const formatted = new Intl.NumberFormat('en-UG', { maximumFractionDigits: 0 }).format(Number.isFinite(value) ? value : 0);
+  return `${String(currency || 'UGX').toUpperCase()} ${formatted}`;
+}
+
+function formatAccountDate(value) {
+  if (!value) return 'Not recorded';
+  const normalized = String(value).includes(' ') ? String(value).replace(' ', 'T') : String(value);
+  const date = new Date(normalized);
+  return Number.isNaN(date.getTime())
+    ? String(value)
+    : new Intl.DateTimeFormat('en-UG', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+}
+
+function formatDonationMethod(value) {
+  const labels = {
+    mobile_money: 'Mobile money',
+    credit_card: 'Card',
+    bank_transfer: 'Bank transfer',
+    check: 'Cheque'
+  };
+  return labels[value] || value || 'Not recorded';
+}
+
+function donationStatusClass(status) {
+  if (status === 'Received' || status === 'Active') return 'is-positive';
+  if (status === 'Pending' || status === 'Paused') return 'is-pending';
+  return 'is-neutral';
 }
 
 function showTab(btn, id) {
@@ -778,7 +1006,7 @@ function openPaymentModal(dType) {
   const mtnFields = document.getElementById('pay-fields-mtn');
   if (mtnFields) mtnFields.classList.add('visible');
   const submitBtn = document.getElementById('pay-submit-btn');
-  if (submitBtn) submitBtn.textContent = 'Pay UGX 25,000 with MTN Mobile Money';
+  if (submitBtn) submitBtn.textContent = 'Online payments unavailable';
 }
 
 function closePaymentModal() {
@@ -809,62 +1037,11 @@ function selectPayMethod(m, el) {
   if (document.getElementById('pay-summary-amount')) document.getElementById('pay-summary-amount').textContent = fmt;
   if (document.getElementById('pay-summary-type')) document.getElementById('pay-summary-type').textContent = typeLabel;
   const submitBtn = document.getElementById('pay-submit-btn');
-  if (submitBtn) {
-    if (m === 'mtn') submitBtn.textContent = `Pay UGX ${fmt} with MTN Mobile Money`;
-    else if (m === 'airtel') submitBtn.textContent = `Pay UGX ${fmt} with Airtel Money`;
-    else if (m === 'bank') submitBtn.textContent = `Donate UGX ${fmt} via Bank Transfer`;
-    else submitBtn.textContent = `Donate UGX ${fmt} â€” Complete donation`;
-  }
+  if (submitBtn) submitBtn.textContent = 'Online payments unavailable';
 }
 
 function processPayment() {
-  const name = document.getElementById('pay-donor-name')?.value?.trim() || 'Friend';
-  const txnId = 'KCH-TXN-' + Math.floor(Math.random() * 90000 + 10000);
-  let ok = true;
-  if (payMethod === 'mtn') {
-    const phone = document.getElementById('pay-mtn-phone')?.value?.trim();
-    if (!phone || phone.length < 10) {
-      showToast('Please enter your MTN Mobile Money phone number.', 'error');
-      ok = false;
-    }
-  } else if (payMethod === 'airtel') {
-    const phone = document.getElementById('pay-airtel-phone')?.value?.trim();
-    if (!phone || phone.length < 10) {
-      showToast('Please enter your Airtel Money phone number.', 'error');
-      ok = false;
-    }
-  } else if (payMethod === 'visa' || payMethod === 'mastercard') {
-    const prefix = payMethod === 'visa' ? 'pay-visa' : 'pay-mc';
-    const num = document.getElementById(prefix + '-number')?.value?.replace(/\s/g, '') || '';
-    const exp = document.getElementById(prefix + '-expiry')?.value?.trim() || '';
-    const cvv = document.getElementById(prefix + '-cvv')?.value?.trim() || '';
-    if (num.length < 13 || !/^\d+$/.test(num)) {
-      showToast('Please enter a valid card number.', 'error');
-      ok = false;
-    } else if (!/^\d{2}\s*\/\s*\d{2}$/.test(exp) && !/^\d{4}$/.test(exp)) {
-      showToast('Please enter expiry as MM/YY.', 'error');
-      ok = false;
-    } else if (cvv.length < 3) {
-      showToast('Please enter a valid CVC.', 'error');
-      ok = false;
-    }
-  } else if (payMethod === 'paypal') {
-    const email = document.getElementById('pay-paypal-email')?.value?.trim() || '';
-    if (!email.includes('@')) {
-      showToast('Please enter a valid PayPal email.', 'error');
-      ok = false;
-    }
-  }
-  if (!ok) return;
-  const fmt = new Intl.NumberFormat('en-UG').format(payAmount);
-  const methodLabels = {mtn:'MTN Mobile Money', airtel:'Airtel Money', bank:'Bank Transfer', visa:'Visa Card', mastercard:'Mastercard', paypal:'PayPal', card:'Credit / Debit Card'};
-  const methodLabel = methodLabels[payMethod] || payMethod;
-  setTimeout(() => {
-    showToast(`Thank you, ${name}. Your UGX ${fmt} donation via ${methodLabel} is being processed. Transaction ID: ${txnId}`, 'info');
-    closePaymentModal();
-    if (document.getElementById('page-donations-page')) {
-    }
-  }, 600);
+  showToast('Online payments are not connected yet. No payment was made. Please contact KCH directly to donate.', 'error');
 }
 
 // ===== CONTACT FORM =====

@@ -1782,6 +1782,9 @@
         <button class="nav-btn-3d" onclick="showPortal('child')">
           <span class="nav-icon-3d"></span> My Sponsored Child
         </button>
+        <button class="nav-btn-3d" onclick="showPortal('sponsorship')">
+          <span class="nav-icon-3d"></span> Sponsorship Records
+        </button>
         
         <div class="nav-section-3d" style="margin-top: 24px;">SUPPORT</div>
         <button class="nav-btn-3d" onclick="showPage('donate')">
@@ -1794,148 +1797,127 @@
     </aside>
 
     <!-- Donor Main -->
-    <main class="admin-main-3d">
+    <main class="admin-main-3d donor-account-main">
       <header class="admin-top-bar-3d">
-        <div class="breadcrumb-3d">Supporter / Dashboard</div>
+        <div class="breadcrumb-3d">Supporter / My impact</div>
         <div class="admin-profile-3d">
-          <div class="admin-status-3d">
-            <span class="status-dot"></span> Active Donor
-          </div>
-          <div class="admin-avatar-3d" style="background:#1a4d2e">JM</div>
+          <div class="admin-status-3d"><span class="status-dot"></span> Signed in</div>
+          <span class="donor-account-name" id="donor-account-name"></span>
+          <div class="admin-avatar-3d" id="donor-avatar" aria-hidden="true">K</div>
         </div>
       </header>
 
-      <div class="admin-view-3d active" id="pp-overview">
-        <div class="view-header-3d">
-          <h1 class="view-title-3d">Your Giving Dashboard</h1>
-          <button class="btn-report-3d">Download Annual Receipt</button>
+      <div class="admin-view-3d active donor-account-view" id="pp-overview">
+        <div class="donor-welcome">
+          <div>
+            <p class="donor-eyebrow">KASANJA CHILDREN'S HOME · SUPPORTER ACCOUNT</p>
+            <h1 class="view-title-3d">Your impact, in one place</h1>
+            <p id="donor-welcome-copy">Your giving and sponsorship records from KCH.</p>
+          </div>
+          <button class="btn-report-3d donor-give-button" type="button" onclick="showPage('donate')">Make a donation</button>
         </div>
 
-        <div class="metric-grid-3d">
-          <div class="metric-card-3d">
-            <div class="metric-head-3d">
-              <span class="metric-icon-bg" style="background:#ecfdf5; color:#059669"></span>
-            </div>
-            <div class="metric-label-3d">Total Impact</div>
-            <div class="metric-value-3d">UGX 850k</div>
+        <div class="donor-data-message" id="donor-dashboard-message" role="status">Loading your account records…</div>
+
+        <div class="metric-grid-3d donor-metric-grid">
+          <div class="metric-card-3d donor-metric-card">
+            <div class="metric-label-3d">Confirmed giving</div>
+            <div class="metric-value-3d" id="donor-total-giving">—</div>
+            <p>Only donations recorded as received are included.</p>
           </div>
-          <div class="metric-card-3d">
-            <div class="metric-head-3d">
-              <span class="metric-icon-bg" style="background:#fef3c7; color:#d97706"></span>
-            </div>
-            <div class="metric-label-3d">Active Sponsorships</div>
-            <div class="metric-value-3d">1 Child</div>
+          <div class="metric-card-3d donor-metric-card">
+            <div class="metric-label-3d">Donations recorded</div>
+            <div class="metric-value-3d" id="donor-donation-count">—</div>
+            <p>All donation records associated with your account.</p>
           </div>
-          <div class="metric-card-3d">
-            <div class="metric-head-3d">
-              <span class="metric-icon-bg" style="background:#dbeafe; color:#2563eb"></span>
-            </div>
-            <div class="metric-label-3d">Giving Streak</div>
-            <div class="metric-value-3d">5 Months</div>
+          <div class="metric-card-3d donor-metric-card">
+            <div class="metric-label-3d">Active sponsorships</div>
+            <div class="metric-value-3d" id="donor-sponsorship-count">—</div>
+            <p>Current sponsorship records linked to your account.</p>
           </div>
         </div>
 
-        <div class="dashboard-grid-3d">
-          <div class="data-panel-3d">
+        <div class="dashboard-grid-3d donor-dashboard-grid">
+          <section class="data-panel-3d donor-data-panel">
             <div class="panel-header-3d">
-              <h3>Recent Donations</h3>
-              <button class="panel-link-3d">All Receipts</button>
+              <div>
+                <h3>Recent donations</h3>
+                <p>Updates from the KCH donation records.</p>
+              </div>
+              <button class="panel-link-3d" type="button" onclick="showPortal('history')">View history</button>
             </div>
             <div class="table-wrap-3d">
-              <table class="admin-table-3d">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td>Mar 2025</td><td>UGX 100,000</td><td><span class="badge-3d green">Confirmed</span></td></tr>
-                  <tr><td>Feb 2025</td><td>UGX 100,000</td><td><span class="badge-3d green">Confirmed</span></td></tr>
-                  <tr><td>Jan 2025</td><td>UGX 50,000</td><td><span class="badge-3d green">Confirmed</span></td></tr>
+              <table class="admin-table-3d donor-table">
+                <thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead>
+                <tbody id="donor-recent-donations">
+                  <tr><td colspan="4">Loading donation records…</td></tr>
                 </tbody>
               </table>
             </div>
-          </div>
-
-          <div class="data-panel-3d">
+          </section>
+          <section class="data-panel-3d donor-data-panel">
             <div class="panel-header-3d">
-              <h3>My Sponsored Child</h3>
-            </div>
-            <div style="display:flex; align-items:center; gap:16px; margin-bottom:20px">
-              <div class="admin-avatar-3d" style="width:56px; height:56px; border-radius:50%; background:#1a4d2e">AK</div>
               <div>
-                <h4 style="margin:0; font-size:18px">Aisha K.</h4>
-                <p style="margin:0; font-size:13px; color:#64748b">Primary 4 · Kasanja School</p>
+                <h3>Your sponsorships</h3>
+                <p>Only records linked to your account are shown.</p>
               </div>
             </div>
-            <p style="font-size:14px; color:#475569; line-height:1.5; margin-bottom:20px">
-              Aisha is doing well in her studies and recently participated in the school's music and drama festival.
-            </p>
-            <button class="btn-report-3d" style="width:100%; border-color:var(--maroon); color:var(--maroon)">View Full Progress Report</button>
-          </div>
+            <div class="donor-record-list" id="donor-sponsorship-preview">
+              <p>Loading sponsorship records…</p>
+            </div>
+          </section>
         </div>
       </div>
     </main>
   </div>
 </div>
 
-      <div class="portal-page" id="pp-history">
-        <h1 class="admin-page-title">Donation History</h1>
-        <p class="admin-page-sub">All your past donations with downloadable receipts.</p>
-        <div class="data-card">
-          <table class="data-table">
-            <thead><tr><th>Date</th><th>Amount</th><th>Currency</th><th>Method</th><th>Reference</th><th>Purpose</th><th>Status</th><th>Receipt</th></tr></thead>
-            <tbody>
-              <tr><td>20 Mar 2025</td><td>100,000</td><td>UGX</td><td><span class="method-tag tag-mtn">MTN</span></td><td>KCH-04810</td><td>General</td><td><span class="badge badge-green">Confirmed</span></td><td><button class="action-btn">Download PDF</button></td></tr>
-              <tr><td>15 Feb 2025</td><td>100,000</td><td>UGX</td><td><span class="method-tag tag-bank">Bank</span></td><td>KCH-04795</td><td>School Fees</td><td><span class="badge badge-green">Confirmed</span></td><td><button class="action-btn">Download PDF</button></td></tr>
-              <tr><td>10 Jan 2025</td><td>50,000</td><td>UGX</td><td><span class="method-tag tag-paypal">PayPal</span></td><td>KCH-04780</td><td>Medical</td><td><span class="badge badge-green">Confirmed</span></td><td><button class="action-btn">Download PDF</button></td></tr>
-              <tr><td>05 Dec 2024</td><td>100,000</td><td>UGX</td><td><span class="method-tag tag-mtn">MTN</span></td><td>KCH-04750</td><td>General</td><td><span class="badge badge-green">Confirmed</span></td><td><button class="action-btn">Download PDF</button></td></tr>
-              <tr><td>01 Nov 2024</td><td>100,000</td><td>UGX</td><td><span class="method-tag tag-mtn">MTN</span></td><td>KCH-04720</td><td>Nutrition</td><td><span class="badge badge-green">Confirmed</span></td><td><button class="action-btn">Download PDF</button></td></tr>
-            </tbody>
-          </table>
-        </div>
+<div class="portal-page donor-portal-page" id="pp-history">
+  <div class="donor-portal-content">
+    <div class="donor-section-heading">
+      <p class="donor-eyebrow">YOUR ACCOUNT</p>
+      <h1>Donation history</h1>
+      <p>The latest 100 donation records linked to your signed-in email. Receipts appear here when KCH provides them.</p>
+    </div>
+    <div class="data-card donor-history-card">
+      <div class="table-wrap-3d">
+        <table class="data-table donor-history-table">
+          <thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Record</th><th>Status</th></tr></thead>
+          <tbody id="donor-donation-history" aria-live="polite">
+            <tr><td colspan="5">Loading donation records…</td></tr>
+          </tbody>
+        </table>
       </div>
+    </div>
+  </div>
+</div>
 
-      <div class="portal-page" id="pp-child">
-        <h1 class="admin-page-title">My Sponsored Child</h1>
-        <p class="admin-page-sub">Updates and progress from KCH caseworkers.</p>
-        <div class="child-card mb-24">
-          <div class="child-avatar">AK</div>
-          <div class="child-info">
-            <h3>Aisha K. · Age 9</h3>
-            <p>School: Kasanja Primary School · Class: P4<br>Health status: <span class="badge badge-green">Good</span><br>Monthly sponsorship: <strong>UGX 100,000</strong> — <span class="text-green">Active</span></p>
-          </div>
-        </div>
-        <h3 style="font-size:18px;margin-bottom:16px">Progress Updates</h3>
-        <div class="update-feed">
-          <div class="update-item"><div class="update-dot"></div><div><div class="update-date">15 Apr 2025 · Caseworker Jane</div><div class="update-text">Aisha received her P4 term report. She came 3rd in class out of 38 pupils. She is thriving and very proud of herself. Her favourite subject is Mathematics.</div></div></div>
-          <div class="update-item"><div class="update-dot"></div><div><div class="update-date">10 Mar 2025 · Nurse Mary</div><div class="update-text">Monthly health check completed. Weight and height on track. Vaccinations up to date. Excellent health overall.</div></div></div>
-          <div class="update-item"><div class="update-dot"></div><div><div class="update-date">01 Feb 2025 · Caseworker Jane</div><div class="update-text">Aisha received new school uniform and books for the term. She was very excited and thanked her sponsor. She said "tell them I will work hard."</div></div></div>
-          <div class="update-item"><div class="update-dot"></div><div><div class="update-date">20 Jan 2025 · Caseworker Jane</div><div class="update-text">New school term started. Aisha enrolled in P4 and settled in well. She is making friends and seems very happy.</div></div></div>
-        </div>
-      </div>
+<div class="portal-page donor-portal-page" id="pp-child">
+  <div class="donor-portal-content">
+    <div class="donor-section-heading">
+      <p class="donor-eyebrow">YOUR IMPACT</p>
+      <h1>Sponsored children</h1>
+      <p>Only current sponsorship records linked to your account are shown.</p>
+    </div>
+    <div class="donor-record-list donor-record-list-large" id="donor-child-details" aria-live="polite">
+      <p>Loading sponsorship records…</p>
+    </div>
+    <div class="donor-update-note">
+      <h2>Progress updates</h2>
+      <p>KCH has not published progress updates in the account system yet. We will show updates here when they are available.</p>
+    </div>
+  </div>
+</div>
 
-      <div class="portal-page" id="pp-sponsorship">
-        <h1 class="admin-page-title">Manage Sponsorship</h1>
-        <p class="admin-page-sub">Update, pause or cancel your monthly child sponsorship.</p>
-        <div class="data-card">
-          <div class="flex gap-16 mb-24" style="background:var(--green-light);border:1px solid var(--green-mid);border-radius:var(--radius-sm);padding:18px">
-            <div style="flex:1"><div class="fs-12 text-muted mb-8">Current monthly amount</div><div class="metric-num" style="font-size:28px">UGX 100,000</div></div>
-            <div style="flex:1"><div class="fs-12 text-muted mb-8">Payment method</div><div class="fw-600">MTN Mobile Money</div><div class="fs-12 text-muted">Charged on 1st of each month</div></div>
-            <div style="flex:1"><div class="fs-12 text-muted mb-8">Next payment</div><div class="fw-600">1 May 2025</div><div class="badge badge-green mt-8">Active</div></div>
-          </div>
-          <div class="field-group"><label class="field-label">Change monthly amount (UGX)</label><input class="field-input" value="100000" type="number"></div>
-          <div class="field-group"><label class="field-label">Payment method</label><select class="field-input"><option>MTN Mobile Money (+256 77X XXX XXX)</option><option>Airtel Money</option><option>Card (saved)</option><option>Bank Standing Order</option></select></div>
-          <div class="flex gap-10">
-            <button class="btn btn-primary">Save Changes</button>
-            <button class="btn btn-ghost">Pause for 1–3 months</button>
-            <button class="btn btn-ghost" style="color:var(--red);margin-left:auto">Cancel Sponsorship</button>
-          </div>
-        </div>
-      </div>
-
+<div class="portal-page donor-portal-page" id="pp-sponsorship">
+  <div class="donor-portal-content">
+    <div class="donor-section-heading">
+      <p class="donor-eyebrow">YOUR ACCOUNT</p>
+      <h1>Sponsorship records</h1>
+      <p>Amounts and statuses below reflect records entered by KCH. This page does not schedule or charge recurring payments.</p>
+    </div>
+    <div class="donor-record-list donor-record-list-large" id="donor-sponsorship-details" aria-live="polite">
+      <p>Loading sponsorship records…</p>
     </div>
   </div>
 </div>
@@ -2647,20 +2629,12 @@
       </div>
       
       <nav class="admin-nav-3d">
-        <div class="nav-section-3d">VOLUNTEERING</div>
-        <button class="nav-btn-3d active">
-          <span class="nav-icon-3d"></span> Opportunities
+        <div class="nav-section-3d">VOLUNTEER ACCOUNT</div>
+        <button class="nav-btn-3d active" type="button" onclick="showPage('volunteer')">
+          <span class="nav-icon-3d"></span> My service record
         </button>
-        <button class="nav-btn-3d">
-          <span class="nav-icon-3d"></span> My Hours
-        </button>
-        <button class="nav-btn-3d">
-          <span class="nav-icon-3d"></span> Impact Stories
-        </button>
-        
-        <div class="nav-section-3d" style="margin-top: 24px;">RESOURCES</div>
-        <button class="nav-btn-3d">
-          <span class="nav-icon-3d"></span> Guidelines
+        <button class="nav-btn-3d" type="button" onclick="showPage('contact')">
+          <span class="nav-icon-3d"></span> Contact KCH
         </button>
         <button class="nav-btn-3d logout" onclick="handleLogout()">
           <span class="nav-icon-3d"></span> Logout
@@ -2674,61 +2648,40 @@
         <div class="breadcrumb-3d">Volunteer / Dashboard</div>
         <div class="admin-profile-3d">
           <div class="admin-status-3d" style="color:#d97706">
-            <span class="status-dot" style="background:#d97706"></span> Active
+            <span class="status-dot" style="background:#d97706"></span> <span id="volunteer-status-label">Signed in</span>
           </div>
-          <div class="admin-avatar-3d" style="background:#334155">V</div>
+          <span class="donor-account-name" id="volunteer-account-name"></span>
+          <div class="admin-avatar-3d" id="volunteer-avatar" style="background:#334155" aria-hidden="true">V</div>
         </div>
       </header>
 
       <div class="admin-view-3d active">
         <div class="view-header-3d">
           <h1 class="view-title-3d">Your Service Impact</h1>
-          <button class="btn-report-3d" style="background:var(--amber); color:#fff; border:none">Find New Project</button>
+          <button class="btn-report-3d" type="button" onclick="showPage('contact')">Contact KCH</button>
         </div>
 
         <div class="metric-grid-3d">
           <div class="metric-card-3d">
-            <div class="metric-head-3d">
-              <span class="metric-icon-bg" style="background:#fff7ed; color:#d97706"></span>
-            </div>
-            <div class="metric-label-3d">Total Hours</div>
-            <div class="metric-value-3d">86</div>
+            <div class="metric-label-3d">Recorded service hours</div>
+            <div class="metric-value-3d" id="volunteer-hours">—</div>
           </div>
           <div class="metric-card-3d">
-            <div class="metric-head-3d">
-              <span class="metric-icon-bg" style="background:#f0fdf4; color:#166534"></span>
-            </div>
-            <div class="metric-label-3d">Projects Joined</div>
-            <div class="metric-value-3d">4</div>
+            <div class="metric-label-3d">Volunteer record</div>
+            <div class="metric-value-3d" id="volunteer-record-status">—</div>
           </div>
           <div class="metric-card-3d">
-            <div class="metric-head-3d">
-              <span class="metric-icon-bg" style="background:#eff6ff; color:#1e40af"></span>
-            </div>
-            <div class="metric-label-3d">Children Helped</div>
-            <div class="metric-value-3d">120+</div>
+            <div class="metric-label-3d">Last recorded visit</div>
+            <div class="metric-value-3d" id="volunteer-last-visit">—</div>
           </div>
         </div>
 
         <div class="data-panel-3d">
           <div class="panel-header-3d">
-            <h3>Upcoming Opportunities</h3>
+            <h3>Your service record</h3>
           </div>
-          <div class="activity-list-3d">
-            <div class="activity-item-3d">
-              <div class="activity-line-3d" style="background:var(--amber)"></div>
-              <div class="activity-content-3d">
-                <strong>Community Outreach:</strong> Health education workshop
-                <span>Saturday, 10:00 AM · Kiryandongo Center</span>
-              </div>
-            </div>
-            <div class="activity-item-3d">
-              <div class="activity-line-3d" style="background:var(--green)"></div>
-              <div class="activity-content-3d">
-                <strong>Classroom Support:</strong> Reading assistance program
-                <span>Monday - Wednesday · Kasanja Primary</span>
-              </div>
-            </div>
+          <div class="donor-record-list" id="volunteer-record-message" role="status">
+            Loading your volunteer record…
           </div>
         </div>
       </div>
@@ -3047,17 +3000,16 @@
             <input type="email" id="pay-donor-email" placeholder="Email for receipt (optional)">
           </div>
         </div>
-        <div class="payment-note" style="margin-top:8px">We'll send a donation receipt to your email</div>
+        <div class="payment-note" style="margin-top:8px">Online payments are not connected yet. Do not enter payment details here.</div>
       </div>
 
       <!-- Submit -->
       <button class="payment-submit-btn" id="pay-submit-btn" type="button" onclick="processPayment()">
-        Complete donation
+        Online payments unavailable
       </button>
 
       <div class="payment-footer-trust">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-        <span>Secure SSL encrypted · KCH Reg No. 80034171508275</span>
+        <span>No payment will be taken. Please contact KCH directly to arrange a donation.</span>
       </div>
     </div>
   </div>

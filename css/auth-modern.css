@@ -617,6 +617,350 @@
   border-bottom: 1px solid #f1f5f9;
 }
 
+.donor-account-main {
+  background: #f3f8f5;
+}
+
+.donor-account-main .admin-top-bar-3d {
+  padding-inline: clamp(20px, 4vw, 56px);
+}
+
+.donor-account-name {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.donor-account-view {
+  width: 100%;
+  max-width: none;
+  padding: clamp(24px, 4vw, 56px);
+}
+
+.donor-welcome {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+  padding: clamp(24px, 4vw, 40px);
+  border: 1px solid #dcebe1;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #fff 0%, #f0f8f2 100%);
+}
+
+.donor-eyebrow {
+  margin: 0 0 10px;
+  color: #477457;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.donor-welcome .view-title-3d {
+  margin: 0 0 10px;
+  font-size: clamp(26px, 3vw, 36px);
+}
+
+.donor-welcome-copy,
+#donor-welcome-copy {
+  margin: 0;
+  color: #64748b;
+  font-size: 15px;
+}
+
+.donor-give-button {
+  flex: 0 0 auto;
+  border: 0;
+  background: #1a4d2e;
+  color: #fff;
+}
+
+.donor-give-button:hover {
+  background: #123b22;
+  color: #fff;
+}
+
+.donor-data-message {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fff7ed;
+  color: #7c2d12;
+  font-size: 14px;
+}
+
+.donor-data-message.is-error {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.donor-record-list.is-error {
+  border-radius: 12px;
+  background: #fef2f2;
+  color: #991b1b;
+  padding: 14px;
+}
+
+.donor-metric-grid {
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.donor-metric-card {
+  border-color: #e2ece5;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.035);
+}
+
+.donor-metric-card p {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.donor-metric-card .metric-value-3d {
+  overflow-wrap: anywhere;
+  font-size: clamp(22px, 2.4vw, 30px);
+}
+
+.donor-dashboard-grid {
+  align-items: start;
+  gap: 16px;
+}
+
+.donor-data-panel {
+  min-width: 0;
+  border-color: #e2ece5;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.035);
+}
+
+.donor-data-panel .panel-header-3d {
+  align-items: start;
+  gap: 12px;
+}
+
+.donor-data-panel .panel-header-3d h3 {
+  margin: 0 0 5px;
+}
+
+.donor-data-panel .panel-header-3d p {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.donor-table {
+  min-width: 460px;
+}
+
+.donor-table th,
+.donor-table td {
+  padding-inline: 12px;
+}
+
+.donor-status-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.donor-status-badge.is-positive {
+  background: #eaf6ed;
+  color: #23613a;
+}
+
+.donor-status-badge.is-pending {
+  background: #fff4df;
+  color: #8a5700;
+}
+
+.donor-status-badge.is-neutral {
+  background: #eef2f6;
+  color: #475569;
+}
+
+.donor-empty-cell,
+.donor-empty-state {
+  padding: 20px;
+  color: #64748b;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.donor-record-list {
+  display: grid;
+  gap: 12px;
+}
+
+.donor-record-list > p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.donor-record-card {
+  border: 1px solid #e3ebe5;
+  border-radius: 14px;
+  background: #fff;
+  padding: 18px;
+}
+
+.donor-record-card-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.donor-record-card h3 {
+  margin: 0 0 4px;
+  color: #183c26;
+  font-size: 16px;
+}
+
+.donor-record-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.donor-record-card dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid #edf1ee;
+}
+
+.donor-record-card dt {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.donor-record-card dd {
+  margin: 4px 0 0;
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.donor-portal-page.active {
+  min-height: 100vh;
+  padding: 40px 24px;
+  background: #f3f8f5;
+}
+
+.donor-portal-content {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+}
+
+.donor-section-heading {
+  margin: 0 0 24px;
+}
+
+.donor-section-heading h1 {
+  margin: 0 0 8px;
+  color: #183c26;
+  font-size: clamp(28px, 4vw, 38px);
+}
+
+.donor-section-heading > p:last-child {
+  margin: 0;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.donor-history-card {
+  overflow-x: auto;
+  border: 1px solid #e2ece5;
+  border-radius: 18px;
+}
+
+.donor-history-table {
+  min-width: 620px;
+}
+
+.donor-update-note {
+  margin-top: 20px;
+  border: 1px solid #e2ece5;
+  border-radius: 16px;
+  background: #fff;
+  padding: 20px;
+}
+
+.donor-update-note h2 {
+  margin: 0 0 8px;
+  color: #183c26;
+  font-size: 18px;
+}
+
+.donor-update-note p {
+  margin: 0;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.donor-record-list-large {
+  max-width: 820px;
+}
+
+@media (max-width: 700px) {
+  .donor-account-main {
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .donor-account-main .admin-top-bar-3d {
+    height: auto;
+    min-height: 64px;
+    padding-block: 12px;
+  }
+
+  .donor-account-main .admin-profile-3d {
+    gap: 8px;
+  }
+
+  .donor-account-name {
+    display: none;
+  }
+
+  .donor-account-view {
+    padding: 20px 16px;
+  }
+
+  .donor-welcome {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 22px;
+  }
+
+  .donor-give-button {
+    width: 100%;
+  }
+
+  .donor-data-panel {
+    padding: 18px 14px;
+  }
+
+  .donor-record-card dl {
+    grid-template-columns: 1fr;
+  }
+
+  .donor-portal-page.active {
+    padding: 28px 16px;
+  }
+}
+
 .badge-3d {
   padding: 4px 10px;
   border-radius: 20px;

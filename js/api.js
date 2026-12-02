@@ -124,6 +124,10 @@ async function fetchActivityStream() {
   return apiCall('/dashboard/activity');
 }
 
+async function fetchMyAccountDashboard() {
+  return apiCall('/dashboard/me');
+}
+
 // ===== RENDER FUNCTIONS WITH API =====
 
 async function renderChildrenTableFromAPI() {
