@@ -69,6 +69,7 @@ async function handleLogin(event) {
 
   const email = document.getElementById('login-email')?.value.trim();
   const password = document.getElementById('login-password')?.value; 
+  const rememberMe = document.getElementById('remember-me')?.checked || false;
   const btn = document.getElementById('login-btn');
 
   if (!email || !password) {
@@ -80,7 +81,7 @@ async function handleLogin(event) {
     btn.disabled = true;
     btn.textContent = 'Logging in...';
 
-    const data = await loginUser(email, password);
+    const data = await loginUser(email, password, rememberMe);
     currentUser = data.user;
     localStorage.setItem('kch_user', JSON.stringify(currentUser));
     showToast(`Welcome back, ${currentUser.name}!`, 'success');
@@ -134,9 +135,9 @@ async function handleRegister(event) {
     btn.textContent = 'Creating account...';
 
     const legalResponse = await fetch(`${API_BASE}/auth/legal`);
-    const legalVersions = await legalResponse.json();
-    if (!legalResponse.ok || !legalVersions.termsVersion || !legalVersions.privacyVersion) {
-      throw new Error(legalVersions.message || 'Could not load the current legal document versions.');
+    const legalVersions = await readApiResponse(legalResponse);
+    if (!legalResponse.ok || !legalVersions?.termsVersion || !legalVersions?.privacyVersion) {
+      throw new Error(legalVersions?.message || `Could not load the current legal document versions (HTTP ${legalResponse.status}).`);
     }
 
     // Call real signup API
@@ -155,9 +156,9 @@ async function handleRegister(event) {
       })
     });
 
-    const data = await response.json();
+    const data = await readApiResponse(response);
 
-    if (response.ok) {
+    if (response.ok && data?.token && data?.user) {
       // Save token and user to localStorage
       authToken = data.token;
       localStorage.setItem('kch_token', data.token);
@@ -171,13 +172,13 @@ async function handleRegister(event) {
         initAuth();
       }, 500);
     } else {
-      showToast(` ${data.message || 'Signup failed'}`, 'error');
+      showToast(` ${data?.message || `Signup failed (HTTP ${response.status}).`}`, 'error');
       btn.disabled = false;
       btn.textContent = 'Create Account';
     }
   } catch (error) {
     console.error('Signup error:', error);
-    showToast(' Connection error. Please try again.', 'error');
+    showToast(error.message || 'Connection error. Please try again.', 'error');
     const btn = document.querySelector('#page-register button[type="submit"]');
     btn.disabled = false;
     btn.textContent = 'Create Account';

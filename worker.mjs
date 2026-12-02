@@ -14,7 +14,17 @@ export default {
     const { pathname } = new URL(request.url);
 
     if (pathname === '/api' || pathname.startsWith('/api/')) {
-      return handleAsNodeRequest(8787, request);
+      const response = await handleAsNodeRequest(8787, request);
+      const headers = new Headers(response.headers);
+      headers.delete('transfer-encoding');
+      const body = request.method === 'HEAD' || response.status === 204 || response.status === 304
+        ? null
+        : await response.arrayBuffer();
+
+      return new Response(body, {
+        status: response.status,
+        headers
+      });
     }
 
     return runtime.ASSETS.fetch(request);

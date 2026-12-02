@@ -6,23 +6,34 @@ const API_BASE = window.location.protocol === 'file:'
   : `${window.location.origin}/api`;
 let authToken = localStorage.getItem('kch_token');
 
+async function readApiResponse(response) {
+  const text = await response.text();
+  if (!text.trim()) return null;
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`The server returned an invalid response (HTTP ${response.status}). Please try again.`);
+  }
+}
+
 // ===== AUTHENTICATION =====
-async function loginUser(email, password) {
+async function loginUser(email, password, rememberMe = false) {
   try {
     const response = await fetch(`${API_BASE}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify({ email, password, rememberMe })
     });
-    const data = await response.json();
-    if (response.ok) {
+    const data = await readApiResponse(response);
+    if (response.ok && data?.token && data?.user) {
       authToken = data.token;
       localStorage.setItem('kch_token', data.token);
       localStorage.setItem('kch_user', JSON.stringify(data.user));
       return data;
-    } else {
-      throw new Error(data.message);
     }
+
+    throw new Error(data?.message || `Unable to sign in (HTTP ${response.status}).`);
   } catch (error) {
     console.error('Login error:', error);
     throw error;
@@ -47,7 +58,7 @@ async function apiCall(endpoint, method = 'GET', body = null) {
 
   try {
     const response = await fetch(`${API_BASE}${endpoint}`, config);
-    const data = await response.json();
+    const data = await readApiResponse(response);
 
     if (response.status === 401) {
       logoutUser();
@@ -56,7 +67,7 @@ async function apiCall(endpoint, method = 'GET', body = null) {
     }
 
     if (!response.ok) {
-      throw new Error(data.message || 'API error');
+      throw new Error(data?.message || `Request failed (HTTP ${response.status}).`);
     }
 
     return data;
