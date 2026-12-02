@@ -2788,7 +2788,7 @@ html {
 }
 .payment-method-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
 }
 .payment-method-btn {
@@ -2805,6 +2805,14 @@ html {
 .payment-method-btn:hover {
   border-color: #800000;
   background: #fffafa;
+}
+.payment-method-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.payment-method-btn:disabled:hover {
+  border-color: #eaeaea;
+  background: #fff;
 }
 .payment-method-btn.active {
   border-color: #800000;
@@ -2912,6 +2920,11 @@ html {
   transform: translateY(0);
   box-shadow: 0 4px 12px rgba(128,0,0,0.2);
 }
+.payment-submit-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none;
+}
 .payment-footer-trust {
   display: flex;
   align-items: center;
@@ -2937,6 +2950,16 @@ html {
   text-align: center;
   line-height: 1.5;
   margin-top: 8px;
+}
+#pay-status-message.is-error {
+  color: #991b1b;
+  background: #fef2f2;
+  border-radius: 8px;
+  padding: 8px;
+}
+#pay-status-message[hidden],
+#pay-status-btn[hidden] {
+  display: none !important;
 }
 
 /* ===== ADMIN MODULE STYLES ===== */

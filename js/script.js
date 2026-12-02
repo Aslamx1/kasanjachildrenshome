@@ -5,7 +5,11 @@ let accountDashboardRequest = null;
 let accountDashboardGeneration = 0;
 let selectedLoginRole = 'admin';
 let payAmount = 25000;
-let payMethod = 'mtn';
+let payMethod = 'airtel';
+let airtelPaymentReference = null;
+let airtelStatusTimer = null;
+let airtelStatusChecks = 0;
+let airtelIdempotencyKey = null;
 
 const roleLoginProfiles = {
   admin: { label: 'Admin', placeholder: 'Admin email address' },
@@ -1005,23 +1009,38 @@ function showDonateMonthly() {
 function openPaymentModal(dType) {
   window._payType = dType || 'once';
   payAmount = 25000;
-  payMethod = 'mtn';
+  payMethod = 'airtel';
   const overlay = document.getElementById('payment-overlay');
   if (overlay) {
     overlay.style.display = 'flex';
     document.body.style.overflow = 'hidden';
   }
   if (document.getElementById('pay-summary-amount')) document.getElementById('pay-summary-amount').textContent = '25,000';
-  if (document.getElementById('pay-summary-type')) document.getElementById('pay-summary-type').textContent = window._payType === 'monthly' ? 'Monthly donation' : 'One-time donation';
-  if (document.getElementById('pay-custom-amount')) document.getElementById('pay-custom-amount').value = '';
+  if (document.getElementById('pay-summary-type')) {
+    document.getElementById('pay-summary-type').textContent = window._payType === 'monthly' ? 'Monthly giving' : 'One-time donation';
+  }
+  const amountInput = document.getElementById('pay-amount-input');
+  if (amountInput) amountInput.value = String(payAmount);
   document.querySelectorAll('.payment-method-btn').forEach(c => c.classList.remove('active'));
-  const mtnBtn = document.querySelector('.payment-method-btn[data-method="mtn"]');
-  if (mtnBtn) mtnBtn.classList.add('active');
-  document.querySelectorAll('.payment-fields').forEach(f => f.classList.remove('visible'));
-  const mtnFields = document.getElementById('pay-fields-mtn');
-  if (mtnFields) mtnFields.classList.add('visible');
-  const submitBtn = document.getElementById('pay-submit-btn');
-  if (submitBtn) submitBtn.textContent = 'Online payments unavailable';
+  const airtelBtn = document.querySelector('.payment-method-btn[data-method="airtel"]');
+  if (airtelBtn) airtelBtn.classList.add('active');
+
+  const nameInput = document.getElementById('pay-donor-name');
+  const emailInput = document.getElementById('pay-donor-email');
+  if (nameInput) nameInput.value = currentUser?.name || '';
+  if (emailInput) emailInput.value = currentUser?.email || '';
+
+  airtelPaymentReference = sessionStorage.getItem('kch_airtel_payment_reference');
+  airtelIdempotencyKey = sessionStorage.getItem('kch_airtel_idempotency_key');
+  if (airtelPaymentReference) {
+    const checkAt = Number(sessionStorage.getItem('kch_airtel_check_at') || 0);
+    setAirtelPaymentMessage('An Airtel payment request is already in progress. Approve it on your phone before starting another.');
+    scheduleAirtelStatusCheck(Math.max(0, Math.ceil((checkAt - Date.now()) / 1000)));
+  } else {
+    setAirtelPaymentMessage('');
+    setAirtelStatusButtonVisible(false);
+  }
+  refreshAirtelPaymentAvailability();
 }
 
 function closePaymentModal() {
@@ -1037,26 +1056,225 @@ document.addEventListener('keydown', function(e) {
 });
 
 function selectPayMethod(m, el) {
-  payMethod = m;
+  if (m !== 'airtel') {
+    showToast('Airtel Money is the only online payment method available right now.', 'info');
+    return;
+  }
+  payMethod = 'airtel';
   document.querySelectorAll('.payment-method-btn').forEach(c => c.classList.remove('active'));
   if (el) el.classList.add('active');
-  document.querySelectorAll('.payment-fields').forEach(f => f.classList.remove('visible'));
-  const fieldMap = {mtn:'pay-fields-mtn', airtel:'pay-fields-airtel', visa:'pay-fields-visa', mastercard:'pay-fields-mastercard', paypal:'pay-fields-paypal', bank:'pay-fields-bank'};
-  const fieldId = fieldMap[m];
-  if (fieldId) {
-    const field = document.getElementById(fieldId);
-    if (field) field.classList.add('visible');
-  }
-  const fmt = payAmount.toLocaleString();
-  const typeLabel = window._payType === 'monthly' ? 'Monthly donation' : 'One-time donation';
-  if (document.getElementById('pay-summary-amount')) document.getElementById('pay-summary-amount').textContent = fmt;
-  if (document.getElementById('pay-summary-type')) document.getElementById('pay-summary-type').textContent = typeLabel;
-  const submitBtn = document.getElementById('pay-submit-btn');
-  if (submitBtn) submitBtn.textContent = 'Online payments unavailable';
 }
 
-function processPayment() {
-  showToast('Online payments are not connected yet. No payment was made. Please contact KCH directly to donate.', 'error');
+function updatePaymentAmount(value) {
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return;
+  payAmount = amount;
+  const summary = document.getElementById('pay-summary-amount');
+  if (summary) summary.textContent = new Intl.NumberFormat('en-UG').format(amount);
+}
+
+function setAirtelPaymentMessage(message, isError = false) {
+  const status = document.getElementById('pay-status-message');
+  if (!status) return;
+  status.textContent = message;
+  status.hidden = !message;
+  status.classList.toggle('is-error', isError);
+}
+
+function setAirtelStatusButtonVisible(visible) {
+  const button = document.getElementById('pay-status-btn');
+  if (button) button.hidden = !visible;
+}
+
+function scheduleAirtelStatusCheck(seconds) {
+  if (airtelStatusTimer) clearTimeout(airtelStatusTimer);
+  setAirtelStatusButtonVisible(false);
+  if (seconds <= 0) {
+    setAirtelStatusButtonVisible(true);
+    return;
+  }
+  setAirtelPaymentMessage(`Approve the Airtel prompt on your phone. You can check the result in about ${Math.ceil(seconds / 60)} minute(s).`);
+  airtelStatusTimer = setTimeout(() => setAirtelStatusButtonVisible(true), seconds * 1000);
+}
+
+async function refreshAirtelPaymentAvailability() {
+  const button = document.getElementById('pay-submit-btn');
+  if (!button || airtelPaymentReference) {
+    if (button && airtelPaymentReference) {
+      button.disabled = true;
+      button.textContent = 'Payment request in progress';
+    }
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Checking Airtel availability...';
+  try {
+    const response = await fetch(`${API_BASE}/payments/airtel/config`, { cache: 'no-store' });
+    const data = await readApiResponse(response);
+    if (!response.ok || data?.available !== true) {
+      button.textContent = 'Airtel payments unavailable';
+      setAirtelPaymentMessage(data?.message || 'Airtel payments are not configured yet.', true);
+      return;
+    }
+    button.disabled = false;
+    button.textContent = 'Continue with Airtel Money';
+  } catch (error) {
+    const connectionError = explainApiConnectionError(error);
+    button.textContent = 'Airtel payments unavailable';
+    setAirtelPaymentMessage(connectionError.message || 'Could not check Airtel payment availability.', true);
+  }
+}
+
+async function processPayment() {
+  if (payMethod !== 'airtel') {
+    showToast('Airtel Money is the only online payment method available right now.', 'error');
+    return;
+  }
+
+  if (airtelPaymentReference) {
+    setAirtelPaymentMessage('Airtel payment is already in progress. Check its status before starting another.');
+    return;
+  }
+
+  const amountInput = document.getElementById('pay-amount-input');
+  const phone = document.getElementById('pay-airtel-phone')?.value.trim();
+  const name = document.getElementById('pay-donor-name')?.value.trim() || '';
+  const email = document.getElementById('pay-donor-email')?.value.trim() || '';
+  payAmount = Number(amountInput?.value);
+
+  if (!Number.isSafeInteger(payAmount) || payAmount < 1000 || payAmount > 50000000) {
+    setAirtelPaymentMessage('Enter a donation amount between UGX 1,000 and UGX 50,000,000.', true);
+    amountInput?.focus();
+    return;
+  }
+  if (!phone) {
+    setAirtelPaymentMessage('Enter the Airtel Money phone number that should receive the payment prompt.', true);
+    document.getElementById('pay-airtel-phone')?.focus();
+    return;
+  }
+
+  const button = document.getElementById('pay-submit-btn');
+  button.disabled = true;
+  button.textContent = 'Sending Airtel prompt...';
+  setAirtelPaymentMessage('Starting your Airtel Money payment request...');
+  airtelIdempotencyKey = airtelIdempotencyKey || sessionStorage.getItem('kch_airtel_idempotency_key') || crypto.randomUUID();
+  sessionStorage.setItem('kch_airtel_idempotency_key', airtelIdempotencyKey);
+
+  try {
+    const response = await fetch(`${API_BASE}/payments/airtel/start`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': airtelIdempotencyKey
+      },
+      body: JSON.stringify({
+        amount: payAmount,
+        phone,
+        name,
+        email,
+        donationType: window._payType === 'monthly' ? 'monthly' : 'one-time'
+      })
+    });
+    const data = await readApiResponse(response);
+    if (data?.status === 'failed') {
+      sessionStorage.removeItem('kch_airtel_idempotency_key');
+      airtelIdempotencyKey = null;
+    }
+    if (!response.ok) throw new Error(data?.message || `Airtel payment request failed (HTTP ${response.status}).`);
+    if (!data?.reference) throw new Error('The server did not return a payment reference.');
+
+    airtelPaymentReference = data.reference;
+    sessionStorage.setItem('kch_airtel_payment_reference', airtelPaymentReference);
+    airtelStatusChecks = 0;
+    const checkAt = Date.now() + Math.max(0, Number(data.retryAfterSeconds || 0)) * 1000;
+    sessionStorage.setItem('kch_airtel_check_at', String(checkAt));
+    setAirtelPaymentMessage(data.message || 'Approve the payment prompt on your Airtel phone.');
+    scheduleAirtelStatusCheck(Math.max(0, Number(data.retryAfterSeconds || 0)));
+    button.textContent = 'Payment request in progress';
+  } catch (error) {
+    const connectionError = explainApiConnectionError(error);
+    setAirtelPaymentMessage(connectionError.message || 'Unable to start the payment. Please try again.', true);
+    button.disabled = false;
+    button.textContent = 'Retry Airtel request';
+  }
+}
+
+async function checkAirtelPaymentStatus() {
+  if (!airtelPaymentReference) return;
+  const button = document.getElementById('pay-status-btn');
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'Checking status...';
+  }
+  try {
+    const response = await fetch(
+      `${API_BASE}/payments/airtel/status/${encodeURIComponent(airtelPaymentReference)}`,
+      { cache: 'no-store' }
+    );
+    const data = await readApiResponse(response);
+    if (!response.ok) throw new Error(data?.message || `Could not check payment status (HTTP ${response.status}).`);
+
+    if (data.status === 'successful') {
+      clearAirtelPaymentState();
+      setAirtelStatusButtonVisible(false);
+      setAirtelPaymentMessage('Airtel confirmed your donation. Thank you for supporting KCH!');
+      showToast('Donation confirmed by Airtel. Thank you!', 'success');
+      const submit = document.getElementById('pay-submit-btn');
+      if (submit) {
+        submit.disabled = true;
+        submit.textContent = 'Donation confirmed';
+      }
+      if (currentUser) {
+        accountDashboardData = null;
+        loadAccountDashboard();
+      }
+      return;
+    }
+    if (data.status === 'failed') {
+      clearAirtelPaymentState();
+      setAirtelStatusButtonVisible(false);
+      setAirtelPaymentMessage('Airtel did not complete the payment. You can try again.', true);
+      showToast('Airtel did not complete the payment.', 'error');
+      if (button) button.hidden = true;
+      refreshAirtelPaymentAvailability();
+      return;
+    }
+
+    airtelStatusChecks += 1;
+    setAirtelPaymentMessage(data.message || 'Airtel has not confirmed the payment yet. Please wait.');
+    if (airtelStatusChecks < 10) scheduleAirtelStatusCheck(Math.max(30, Number(data.retryAfterSeconds || 0)));
+    else {
+      if (button) {
+        button.hidden = false;
+        button.disabled = false;
+        button.textContent = 'Check payment status again';
+      }
+    }
+  } catch (error) {
+    const connectionError = explainApiConnectionError(error);
+    setAirtelPaymentMessage(connectionError.message || 'Could not check the payment status. Please try again.', true);
+    if (button) {
+      button.hidden = false;
+      button.disabled = false;
+      button.textContent = 'Check payment status again';
+    }
+  } finally {
+    if (button && airtelPaymentReference) {
+      button.disabled = false;
+      if (button.textContent === 'Checking status...') button.textContent = 'Check payment status';
+    }
+  }
+}
+
+function clearAirtelPaymentState() {
+  if (airtelStatusTimer) clearTimeout(airtelStatusTimer);
+  airtelPaymentReference = null;
+  airtelIdempotencyKey = null;
+  airtelStatusChecks = 0;
+  sessionStorage.removeItem('kch_airtel_payment_reference');
+  sessionStorage.removeItem('kch_airtel_idempotency_key');
+  sessionStorage.removeItem('kch_airtel_check_at');
 }
 
 // ===== CONTACT FORM =====

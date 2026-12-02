@@ -245,6 +245,17 @@ Dependency installation applies a small `iconv-lite` package metadata workaround
 
 The Cloudflare migration configuration is separate from the existing Namecheap/MySQL setup. Cloudflare account authorization, resource creation, database initialization, and domain routing must be completed before the Worker is live.
 
+#### Airtel Money payments (Uganda)
+
+Airtel checkout requires an approved production Collection application. After applying `cloudflare/schema.sql`, add the Airtel app's production credentials as Worker secrets without putting their values in source control:
+
+```bash
+npx wrangler@4.168.0 secret put AIRTEL_CLIENT_ID
+npx wrangler@4.168.0 secret put AIRTEL_CLIENT_SECRET
+```
+
+The Worker also requires `JWT_SECRET` and the `DB` binding. The checkout requests a phone approval, waits at least three minutes before status enquiry, and records a donation as received only after Airtel confirms `TS`. A five-minute scheduled Worker check reconciles pending payments if the donor closes checkout. Monthly giving records a monthly intent; it does not create automatic recurring charges.
+
 ## 🔒 Security
 
 - ✅ JWT authentication

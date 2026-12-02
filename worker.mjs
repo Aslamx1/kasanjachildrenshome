@@ -5,6 +5,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { createAuthHandler } from './worker-auth.mjs';
 import { createDashboardHandler } from './worker-dashboard.mjs';
+import { createAirtelPaymentHandler, syncPendingAirtelPayments } from './worker-airtel.mjs';
 
 globalThis.__KCH_RUNTIME__ = bindings;
 
@@ -14,6 +15,7 @@ const apiServer = createServer(app);
 const apiHandler = httpServerHandler(apiServer);
 const handleAuthRequest = createAuthHandler({ bcrypt, jwt });
 const handleDashboardRequest = createDashboardHandler({ jwt });
+const handleAirtelPaymentRequest = createAirtelPaymentHandler();
 
 export default {
   async fetch(request, runtime, ctx) {
@@ -21,6 +23,11 @@ export default {
     if (authResponse) return authResponse;
     const dashboardResponse = await handleDashboardRequest(request, runtime);
     if (dashboardResponse) return dashboardResponse;
+    const paymentResponse = await handleAirtelPaymentRequest(request, runtime);
+    if (paymentResponse) return paymentResponse;
     return apiHandler.fetch(request, runtime, ctx);
+  },
+  async scheduled(controller, runtime, ctx) {
+    ctx.waitUntil(syncPendingAirtelPayments(runtime));
   }
 };

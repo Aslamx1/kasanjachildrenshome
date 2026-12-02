@@ -279,3 +279,27 @@ CREATE TABLE IF NOT EXISTS legal_consents (
 );
 CREATE INDEX IF NOT EXISTS idx_legal_consents_email ON legal_consents(email);
 CREATE INDEX IF NOT EXISTS idx_legal_consents_user ON legal_consents(user_id);
+
+CREATE TABLE IF NOT EXISTS airtel_payment_transactions (
+  id TEXT PRIMARY KEY,
+  idempotency_key TEXT NOT NULL UNIQUE,
+  donor_name TEXT,
+  donor_email TEXT,
+  amount INTEGER NOT NULL CHECK (amount >= 1000 AND amount <= 50000000),
+  donation_type TEXT NOT NULL CHECK (donation_type IN ('one-time', 'monthly')),
+  phone_hash TEXT NOT NULL,
+  ip_hash TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('initiating', 'pending', 'successful', 'failed')),
+  provider_status TEXT,
+  submitted_at_ms INTEGER NOT NULL,
+  last_status_check_ms INTEGER,
+  donation_id INTEGER REFERENCES donations(id),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_airtel_payments_phone_created
+  ON airtel_payment_transactions(phone_hash, created_at);
+CREATE INDEX IF NOT EXISTS idx_airtel_payments_ip_created
+  ON airtel_payment_transactions(ip_hash, created_at);
+CREATE INDEX IF NOT EXISTS idx_airtel_payments_status_check
+  ON airtel_payment_transactions(status, last_status_check_ms, submitted_at_ms);

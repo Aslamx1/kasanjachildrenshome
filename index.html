@@ -2948,115 +2948,33 @@
         <div class="payment-amount-note" id="pay-summary-type">One-time donation</div>
       </div>
 
+      <div class="payment-field">
+        <label for="pay-amount-input">Donation amount (UGX)</label>
+        <input type="number" id="pay-amount-input" min="1000" max="50000000" step="1000" value="25000"
+          oninput="updatePaymentAmount(this.value)" inputmode="numeric">
+      </div>
+
       <div class="payment-divider"></div>
 
       <!-- Payment Method Selection -->
       <div class="payment-section">
         <div class="payment-section-title">Payment method</div>
         <div class="payment-method-grid">
-          <button type="button" class="payment-method-btn active" data-method="mtn" onclick="selectPayMethod('mtn', this)">
-            <span class="payment-method-icon"></span>
-            <div class="payment-method-label">MTN Mobile<br>Money</div>
-          </button>
-          <button type="button" class="payment-method-btn" data-method="airtel" onclick="selectPayMethod('airtel', this)">
+          <button type="button" class="payment-method-btn active" data-method="airtel" onclick="selectPayMethod('airtel', this)">
             <span class="payment-method-icon"></span>
             <div class="payment-method-label">Airtel Money</div>
           </button>
-          <button type="button" class="payment-method-btn" data-method="visa" onclick="selectPayMethod('visa', this)">
-            <span class="payment-method-icon" style="color:#1a1f71;font-weight:800">VISA</span>
-            <div class="payment-method-label">Visa</div>
-            <div class="payment-card-brand">Credit / Debit</div>
-          </button>
-          <button type="button" class="payment-method-btn" data-method="mastercard" onclick="selectPayMethod('mastercard', this)">
-            <span class="payment-method-icon" style="display:flex;align-items:center;justify-content:center;gap:2px">
-              <span style="color:#eb001b">●</span><span style="color:#f79e1b">●</span>
-            </span>
-            <div class="payment-method-label">Mastercard</div>
-            <div class="payment-card-brand">Credit / Debit</div>
-          </button>
-          <button type="button" class="payment-method-btn" data-method="paypal" onclick="selectPayMethod('paypal', this)">
-            <span class="payment-method-icon" style="color:#003087;font-weight:800;font-style:italic">PayPal</span>
-            <div class="payment-method-label">PayPal</div>
-          </button>
-          <button type="button" class="payment-method-btn" data-method="bank" onclick="selectPayMethod('bank', this)">
-            <span class="payment-method-icon" style="font-size:18px"></span>
-            <div class="payment-method-label">Bank Transfer</div>
+          <button type="button" class="payment-method-btn" data-method="mtn" disabled aria-disabled="true">
+            <span class="payment-method-icon"></span>
+            <div class="payment-method-label">MTN Mobile<br>Money</div>
+            <div class="payment-card-brand">Coming soon</div>
           </button>
         </div>
       </div>
 
-      <!-- Dynamic Fields -->
-      <div class="payment-fields visible" id="pay-fields-mtn">
-        <div class="payment-field">
-          <label>MTN Mobile Money phone number</label>
-          <input type="tel" id="pay-mtn-phone" placeholder="+256 7XX XXX XXX" autocomplete="tel">
-        </div>
-      </div>
-      <div class="payment-fields" id="pay-fields-airtel">
-        <div class="payment-field">
-          <label>Airtel Money phone number</label>
-          <input type="tel" id="pay-airtel-phone" placeholder="+256 75X XXX XXX" autocomplete="tel">
-        </div>
-      </div>
-      <div class="payment-fields" id="pay-fields-visa">
-        <div class="payment-field">
-          <label>Card number</label>
-          <input type="text" id="pay-visa-number" placeholder="1234 5678 9012 3456" maxlength="19" autocomplete="cc-number">
-        </div>
-        <div class="payment-row">
-          <div class="payment-field">
-            <label>Expiry date</label>
-            <input type="text" id="pay-visa-expiry" placeholder="MM / YY" maxlength="5" autocomplete="cc-exp">
-          </div>
-          <div class="payment-field">
-            <label>CVC</label>
-            <input type="text" id="pay-visa-cvv" placeholder="123" maxlength="4" autocomplete="cc-csc">
-          </div>
-        </div>
-        <div class="payment-field">
-          <label>Cardholder name</label>
-          <input type="text" id="pay-visa-name" placeholder="Name on card" autocomplete="cc-name">
-        </div>
-      </div>
-      <div class="payment-fields" id="pay-fields-mastercard">
-        <div class="payment-field">
-          <label>Card number</label>
-          <input type="text" id="pay-mc-number" placeholder="1234 5678 9012 3456" maxlength="19" autocomplete="cc-number">
-        </div>
-        <div class="payment-row">
-          <div class="payment-field">
-            <label>Expiry date</label>
-            <input type="text" id="pay-mc-expiry" placeholder="MM / YY" maxlength="5" autocomplete="cc-exp">
-          </div>
-          <div class="payment-field">
-            <label>CVC</label>
-            <input type="text" id="pay-mc-cvv" placeholder="123" maxlength="4" autocomplete="cc-csc">
-          </div>
-        </div>
-        <div class="payment-field">
-          <label>Cardholder name</label>
-          <input type="text" id="pay-mc-name" placeholder="Name on card" autocomplete="cc-name">
-        </div>
-      </div>
-      <div class="payment-fields" id="pay-fields-paypal">
-        <div class="payment-field">
-          <label>PayPal email address</label>
-          <input type="email" id="pay-paypal-email" placeholder="your@email.com" autocomplete="email">
-        </div>
-      </div>
-      <div class="payment-fields" id="pay-fields-bank">
-        <div class="payment-field">
-          <label>Bank name</label>
-          <input type="text" id="pay-bank-name" placeholder="e.g. Stanbic Bank">
-        </div>
-        <div class="payment-field">
-          <label>Account name</label>
-          <input type="text" id="pay-bank-account-name" placeholder="Account holder name">
-        </div>
-        <div class="payment-field">
-          <label>Account number</label>
-          <input type="text" id="pay-bank-account" placeholder="Account number">
-        </div>
+      <div class="payment-field">
+        <label for="pay-airtel-phone">Airtel Money phone number</label>
+        <input type="tel" id="pay-airtel-phone" placeholder="+256 7XX XXX XXX" autocomplete="tel" required>
       </div>
 
       <!-- Giver Info -->
@@ -3064,22 +2982,31 @@
         <div class="payment-giver-title">Your details</div>
         <div class="payment-row">
           <div class="payment-field" style="margin-bottom:0">
-            <input type="text" id="pay-donor-name" placeholder="Full name (optional)">
+            <label for="pay-donor-name">Full name (optional)</label>
+            <input type="text" id="pay-donor-name" placeholder="Full name" maxlength="100" autocomplete="name">
           </div>
           <div class="payment-field" style="margin-bottom:0">
-            <input type="email" id="pay-donor-email" placeholder="Email for receipt (optional)">
+            <label for="pay-donor-email">Email for receipt (optional)</label>
+            <input type="email" id="pay-donor-email" placeholder="Email address" autocomplete="email">
           </div>
         </div>
-        <div class="payment-note" style="margin-top:8px">Online payments are not connected yet. Do not enter payment details here.</div>
+        <div class="payment-note" style="margin-top:8px">
+          You’ll approve the charge on your phone. Monthly giving is not an automatic subscription; you approve each donation.
+        </div>
       </div>
 
+      <div id="pay-status-message" class="payment-note" role="status" aria-live="polite" hidden></div>
+      <button class="payment-submit-btn" id="pay-status-btn" type="button" onclick="checkAirtelPaymentStatus()" hidden>
+        Check payment status
+      </button>
+
       <!-- Submit -->
-      <button class="payment-submit-btn" id="pay-submit-btn" type="button" onclick="processPayment()">
-        Online payments unavailable
+      <button class="payment-submit-btn" id="pay-submit-btn" type="button" onclick="processPayment()" disabled>
+        Checking Airtel availability...
       </button>
 
       <div class="payment-footer-trust">
-        <span>No payment will be taken. Please contact KCH directly to arrange a donation.</span>
+        <span>Your donation is recorded only after Airtel confirms the transaction.</span>
       </div>
     </div>
   </div>
