@@ -181,8 +181,9 @@ async function handleRegister(event) {
       btn.textContent = 'Create Account';
     }
   } catch (error) {
-    console.error('Signup error:', error);
-    showToast(error.message || 'Connection error. Please try again.', 'error');
+    const connectionError = explainApiConnectionError(error);
+    console.error('Signup error:', connectionError);
+    showToast(connectionError.message || 'Connection error. Please try again.', 'error');
     const btn = document.querySelector('#page-register button[type="submit"]');
     btn.disabled = false;
     btn.textContent = 'Create Account';
@@ -740,12 +741,13 @@ async function loadAccountDashboard() {
 }
 
 function resetAccountDashboard() {
-  ['donor-total-giving', 'donor-donation-count', 'donor-sponsorship-count',
+  ['donor-total-giving', 'donor-donation-count', 'donor-sponsorship-count', 'donor-monthly-sponsorship-total',
     'volunteer-hours', 'volunteer-record-status', 'volunteer-last-visit'].forEach(id => {
     const element = document.getElementById(id);
     if (element) element.textContent = '—';
   });
-  ['donor-account-name', 'volunteer-account-name'].forEach(id => {
+  ['donor-account-name', 'volunteer-account-name', 'donor-profile-name', 'donor-profile-email',
+    'donor-profile-role', 'donor-profile-created'].forEach(id => {
     const element = document.getElementById(id);
     if (element) element.textContent = '';
   });
@@ -801,6 +803,19 @@ function renderDonorDashboard(data) {
   if (donationCount) donationCount.textContent = String(summary.donations || 0);
   const sponsorshipCount = document.getElementById('donor-sponsorship-count');
   if (sponsorshipCount) sponsorshipCount.textContent = String(summary.activeSponsorships || 0);
+  const sponsorshipTotal = document.getElementById('donor-monthly-sponsorship-total');
+  if (sponsorshipTotal) {
+    sponsorshipTotal.textContent = formatAccountMoney(summary.monthlySponsorshipAmount || 0, 'UGX');
+  }
+  [
+    ['donor-profile-name', profile.name],
+    ['donor-profile-email', profile.email],
+    ['donor-profile-role', profile.role],
+    ['donor-profile-created', formatAccountDate(profile.createdAt)]
+  ].forEach(([id, value]) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value || 'Not recorded';
+  });
 
   const donations = Array.isArray(data.donations) ? data.donations : [];
   const recentRows = document.getElementById('donor-recent-donations');

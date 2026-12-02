@@ -1785,6 +1785,12 @@
         <button class="nav-btn-3d" onclick="showPortal('sponsorship')">
           <span class="nav-icon-3d"></span> Sponsorship Records
         </button>
+        <button class="nav-btn-3d" onclick="showPortal('profile')">
+          <span class="nav-icon-3d"></span> Profile
+        </button>
+        <button class="nav-btn-3d" onclick="showPortal('updates')">
+          <span class="nav-icon-3d"></span> Updates &amp; Messages
+        </button>
         
         <div class="nav-section-3d" style="margin-top: 24px;">SUPPORT</div>
         <button class="nav-btn-3d" onclick="showPage('donate')">
@@ -1819,6 +1825,31 @@
 
         <div class="donor-data-message" id="donor-dashboard-message" role="status">Loading your account records…</div>
 
+        <section class="donor-shortcuts" aria-labelledby="donor-shortcuts-title">
+          <div class="donor-shortcuts-heading">
+            <h2 id="donor-shortcuts-title">Your account</h2>
+            <p>Quick links to the records and support you need.</p>
+          </div>
+          <div class="donor-shortcut-grid">
+            <button type="button" class="donor-shortcut" onclick="showPortal('history')">
+              <span class="donor-shortcut-icon" aria-hidden="true">↗</span>
+              <span><strong>Giving history</strong><small>Review recorded donations</small></span>
+            </button>
+            <button type="button" class="donor-shortcut" onclick="showPortal('sponsorship')">
+              <span class="donor-shortcut-icon" aria-hidden="true">♡</span>
+              <span><strong>Sponsorships</strong><small>View linked KCH records</small></span>
+            </button>
+            <button type="button" class="donor-shortcut" onclick="showPortal('profile')">
+              <span class="donor-shortcut-icon" aria-hidden="true">◎</span>
+              <span><strong>Account profile</strong><small>Check your saved details</small></span>
+            </button>
+            <a class="donor-shortcut" href="mailto:kasanjachildrenshome@gmail.com">
+              <span class="donor-shortcut-icon" aria-hidden="true">?</span>
+              <span><strong>Contact KCH</strong><small>Get help with your account</small></span>
+            </a>
+          </div>
+        </section>
+
         <div class="metric-grid-3d donor-metric-grid">
           <div class="metric-card-3d donor-metric-card">
             <div class="metric-label-3d">Confirmed giving</div>
@@ -1834,6 +1865,11 @@
             <div class="metric-label-3d">Active sponsorships</div>
             <div class="metric-value-3d" id="donor-sponsorship-count">—</div>
             <p>Current sponsorship records linked to your account.</p>
+          </div>
+          <div class="metric-card-3d donor-metric-card">
+            <div class="metric-label-3d">Monthly amount recorded</div>
+            <div class="metric-value-3d" id="donor-monthly-sponsorship-total">—</div>
+            <p>Record only; automatic payments are not enabled.</p>
           </div>
         </div>
 
@@ -1919,6 +1955,40 @@
     <div class="donor-record-list donor-record-list-large" id="donor-sponsorship-details" aria-live="polite">
       <p>Loading sponsorship records…</p>
     </div>
+  </div>
+</div>
+
+<div class="portal-page donor-portal-page" id="pp-profile">
+  <div class="donor-portal-content">
+    <div class="donor-section-heading">
+      <p class="donor-eyebrow">YOUR ACCOUNT</p>
+      <h1>Profile</h1>
+      <p>These details come from your KCH account. Contact KCH if something needs to be corrected.</p>
+    </div>
+    <section class="donor-profile-card" aria-label="Saved account details">
+      <dl>
+        <div><dt>Name</dt><dd id="donor-profile-name">Loading…</dd></div>
+        <div><dt>Email</dt><dd id="donor-profile-email">Loading…</dd></div>
+        <div><dt>Account type</dt><dd id="donor-profile-role">Loading…</dd></div>
+        <div><dt>Member since</dt><dd id="donor-profile-created">Loading…</dd></div>
+      </dl>
+      <a class="donor-contact-link" href="mailto:kasanjachildrenshome@gmail.com">Request a profile update</a>
+    </section>
+  </div>
+</div>
+
+<div class="portal-page donor-portal-page" id="pp-updates">
+  <div class="donor-portal-content">
+    <div class="donor-section-heading">
+      <p class="donor-eyebrow">STAY CONNECTED</p>
+      <h1>Updates &amp; messages</h1>
+      <p>Account communications will appear here when KCH adds them to your record.</p>
+    </div>
+    <section class="donor-update-note" aria-live="polite">
+      <h2>No account messages yet</h2>
+      <p>KCH does not currently store inbox messages, child progress reports, or notification history in this account. We will not display sample messages or updates.</p>
+      <a class="donor-contact-link" href="mailto:kasanjachildrenshome@gmail.com">Contact KCH directly</a>
+    </section>
   </div>
 </div>
 

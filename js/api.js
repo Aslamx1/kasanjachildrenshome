@@ -6,6 +6,15 @@ const API_BASE = window.location.protocol === 'file:'
   : `${window.location.origin}/api`;
 let authToken = localStorage.getItem('kch_token');
 
+function explainApiConnectionError(error) {
+  if (window.location.protocol === 'file:' &&
+      error instanceof TypeError &&
+      error.message === 'Failed to fetch') {
+    return new Error('This local HTML file cannot reach the API. Run `npm start` and open http://localhost:3000, or sign in at https://kasanjachildrenhome.org.');
+  }
+  return error;
+}
+
 async function readApiResponse(response) {
   const text = await response.text();
   if (!text.trim()) return null;
@@ -35,8 +44,9 @@ async function loginUser(email, password, rememberMe = false) {
 
     throw new Error(data?.message || `Unable to sign in (HTTP ${response.status}).`);
   } catch (error) {
-    console.error('Login error:', error);
-    throw error;
+    const connectionError = explainApiConnectionError(error);
+    console.error('Login error:', connectionError);
+    throw connectionError;
   }
 }
 
@@ -72,8 +82,9 @@ async function apiCall(endpoint, method = 'GET', body = null) {
 
     return data;
   } catch (error) {
-    console.error(`API call error: ${endpoint}`, error);
-    throw error;
+    const connectionError = explainApiConnectionError(error);
+    console.error(`API call error: ${endpoint}`, connectionError);
+    throw connectionError;
   }
 }
 
