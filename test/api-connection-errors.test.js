@@ -34,3 +34,29 @@ test('hosted API failures keep their original error', () => {
 
   assert.equal(unchanged, true);
 });
+
+test('list API responses accept standard rows, results, and data envelopes', () => {
+  const context = loadApiClient('https:');
+  const normalized = vm.runInContext(
+    "JSON.stringify([readApiList({ results: [1] }, 'item'), readApiList({ rows: [2] }, 'item'), readApiList({ data: [3] }, 'item')])",
+    context
+  );
+  assert.equal(normalized, '[[1],[2],[3]]');
+
+  assert.throws(
+    () => vm.runInContext("readApiList({ message: 'not a list' }, 'item')", context),
+    /invalid item list/
+  );
+});
+
+test('API requests bypass browser caches', async () => {
+  const requests = [];
+  const context = loadApiClient('https:');
+  context.fetch = async (...args) => {
+    requests.push(args);
+    return { text: async () => '[]', status: 200, ok: true };
+  };
+
+  await vm.runInContext("apiCall('/messages')", context);
+  assert.equal(requests[0][1].cache, 'no-store');
+});

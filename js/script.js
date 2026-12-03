@@ -798,8 +798,7 @@ async function loadMessageThreads() {
   if (!list) return;
   list.innerHTML = '<p class="message-list-state">Loading conversations…</p>';
   try {
-    const threads = await apiCall('/messages');
-    if (!Array.isArray(threads)) throw new Error('The server returned an invalid conversation list.');
+    const threads = readApiList(await apiCall('/messages'), 'conversation');
     messageThreadCache = threads;
     const unreadTotal = threads.reduce((total, thread) => total + Number(thread.unread_count || 0), 0);
     updateMessageUnreadIndicators(unreadTotal);
@@ -880,9 +879,10 @@ async function openMessageThread(threadId) {
   if (content) content.innerHTML = '<p class="message-list-state">Loading conversation…</p>';
   try {
     const result = await apiCall(`/messages/${encodeURIComponent(threadId)}`);
-    if (!result?.thread || !Array.isArray(result.messages)) {
+    if (!result?.thread) {
       throw new Error('The server returned an invalid conversation.');
     }
+    result.messages = readApiList(result.messages, 'message');
     renderMessageThread(result);
     await loadMessageThreads();
   } catch (error) {
@@ -1705,8 +1705,7 @@ function normalizeBlogPost(post) {
 }
 
 async function loadBlogPostsFromStore(admin = false) {
-  const rows = await apiCall(admin ? '/admin-data/blog_posts' : '/blog');
-  if (!Array.isArray(rows)) throw new Error('The server returned an invalid post list.');
+  const rows = readApiList(await apiCall(admin ? '/admin-data/blog_posts' : '/blog'), 'post');
   return rows.map(normalizeBlogPost).filter(Boolean);
 }
 
@@ -2152,8 +2151,7 @@ function deleteDonation(id) {
 }
 
 async function loadStaffDirectory() {
-  staffCache = await apiCall('/staff');
-  if (!Array.isArray(staffCache)) throw new Error('The server returned an invalid staff list.');
+  staffCache = readApiList(await apiCall('/staff'), 'staff');
 }
 
 async function renderStaffTable() {
@@ -2313,8 +2311,7 @@ async function renderGalleryTable() {
   if (!container) return;
   container.textContent = 'Loading gallery records…';
   try {
-    galleryCache = await apiCall('/admin-data/gallery');
-    if (!Array.isArray(galleryCache)) throw new Error('The server returned an invalid gallery list.');
+    galleryCache = readApiList(await apiCall('/admin-data/gallery'), 'gallery');
     if (!galleryCache.length) {
       container.textContent = 'No gallery items have been added yet.';
       return;
@@ -2742,8 +2739,7 @@ async function renderAdminResourceTable(key) {
 
   setAdminTableMessage(tbody, config.columns.length + 1, 'Loading records…');
   try {
-    const records = await apiCall(`/admin-data/${key}`);
-    if (!Array.isArray(records)) throw new Error('The server returned an invalid record list.');
+    const records = readApiList(await apiCall(`/admin-data/${key}`), config.title.toLowerCase());
     adminResourceCache[key] = records;
     if (!records.length) {
       setAdminTableMessage(tbody, config.columns.length + 1, 'No records have been added yet.');
@@ -2772,8 +2768,7 @@ async function renderAdminRolesTable() {
   if (!tbody) return;
   setAdminTableMessage(tbody, 5, 'Loading roles…');
   try {
-    const roles = await apiCall('/admin-data/roles');
-    if (!Array.isArray(roles)) throw new Error('The server returned an invalid role list.');
+    const roles = readApiList(await apiCall('/admin-data/roles'), 'role');
     if (!roles.length) {
       setAdminTableMessage(tbody, 5, 'No user roles are configured.');
       return;
@@ -3182,8 +3177,7 @@ async function updateActivityStream() {
   if (!stream) return;
   stream.textContent = 'Loading activity…';
   try {
-    const activities = await apiCall('/dashboard/activity');
-    if (!Array.isArray(activities)) throw new Error('The server returned an invalid activity list.');
+    const activities = readApiList(await apiCall('/dashboard/activity'), 'activity');
     if (!activities.length) {
       stream.textContent = 'No recent activity.';
       return;

@@ -63,7 +63,7 @@ async function apiCall(endpoint, method = 'GET', body = null) {
     headers['Authorization'] = `Bearer ${authToken}`;
   }
 
-  const config = { method, headers };
+  const config = { method, headers, cache: 'no-store' };
   if (body) config.body = JSON.stringify(body);
 
   try {
@@ -88,9 +88,17 @@ async function apiCall(endpoint, method = 'GET', body = null) {
   }
 }
 
+function readApiList(payload, resourceName) {
+  if (Array.isArray(payload)) return payload;
+  for (const key of ['results', 'rows', 'data']) {
+    if (Array.isArray(payload?.[key])) return payload[key];
+  }
+  throw new Error(`The server returned an invalid ${resourceName} list.`);
+}
+
 // ===== CHILDREN API =====
 async function fetchChildren() {
-  return apiCall('/children');
+  return readApiList(await apiCall('/children'), 'child');
 }
 
 async function createChild(childData) {
@@ -107,7 +115,7 @@ async function deleteChild(id) {
 
 // ===== DONATIONS API =====
 async function fetchDonations() {
-  return apiCall('/donations');
+  return readApiList(await apiCall('/donations'), 'donation');
 }
 
 async function getDonationStats() {

@@ -34,6 +34,9 @@ const database = {
       bind(...values) {
         return {
           async all() {
+            if (sql.includes('AS user_count')) return { results: [] };
+            if (sql.includes('FROM sponsorships LEFT JOIN')) return { results: [] };
+            if (sql.includes('SELECT * FROM `')) return { results: [] };
             if (sql.includes('AS participant_id')) {
               const [userId, isAdmin] = values;
               return {
@@ -89,6 +92,7 @@ test('message access requires authentication and an eligible role', async () => 
   const url = `${await baseUrl}/api/messages`;
   const anonymous = await fetch(url);
   assert.equal(anonymous.status, 401);
+  assert.equal(anonymous.headers.get('cache-control'), 'no-store');
 
   const engineer = await fetch(url, { headers: authHeader(4, 'engineer') });
   assert.equal(engineer.status, 403);
@@ -111,6 +115,25 @@ test('message threads stay private to their owner while admins can read them', a
   assert.equal(result.thread.owner_user_id, 1);
   assert.equal(result.messages.length, 1);
   assert.ok(messages[0].read_at);
+});
+
+test('admin list routes return array payloads for every managed resource', async () => {
+  const resources = [
+    'campaigns', 'sponsorships', 'peer_fundraising', 'events', 'volunteers',
+    'inventory', 'logistics', 'budget', 'blog_posts', 'gallery',
+    'correspondence', 'grants'
+  ];
+  const headers = authHeader(9, 'admin');
+
+  for (const resource of resources) {
+    const response = await fetch(`${await baseUrl}/api/admin-data/${resource}`, { headers });
+    assert.equal(response.status, 200, `${resource} should load`);
+    assert.ok(Array.isArray(await response.json()), `${resource} should return an array`);
+  }
+
+  const roles = await fetch(`${await baseUrl}/api/admin-data/roles`, { headers });
+  assert.equal(roles.status, 200);
+  assert.ok(Array.isArray(await roles.json()));
 });
 
 test.after(async () => {
