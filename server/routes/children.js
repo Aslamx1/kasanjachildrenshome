@@ -3,8 +3,8 @@ const router = express.Router();
 const pool = require('../config/database');
 const { verifyToken, checkRole } = require('../middleware/auth');
 
-// Get all children (staff and above can view)
-router.get('/', verifyToken, async (req, res) => {
+// Child profiles include private information and are limited to operations staff.
+router.get('/', verifyToken, checkRole(['admin', 'staff', 'manager', 'coordinator']), async (req, res) => {
   try {
     const conn = await pool.getConnection();
     const [children] = await conn.query('SELECT * FROM children ORDER BY name');
@@ -17,7 +17,7 @@ router.get('/', verifyToken, async (req, res) => {
 });
 
 // Get single child
-router.get('/:id', verifyToken, async (req, res) => {
+router.get('/:id', verifyToken, checkRole(['admin', 'staff', 'manager', 'coordinator']), async (req, res) => {
   try {
     const conn = await pool.getConnection();
     const [children] = await conn.query('SELECT * FROM children WHERE id = ?', [req.params.id]);

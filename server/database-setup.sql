@@ -18,6 +18,40 @@ CREATE TABLE IF NOT EXISTS users (
 
 ALTER TABLE users MODIFY role ENUM('admin', 'staff', 'manager', 'coordinator', 'donor', 'volunteer', 'engineer') DEFAULT 'staff';
 
+CREATE TABLE IF NOT EXISTS message_threads (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  owner_user_id INT NOT NULL,
+  subject VARCHAR(120) NOT NULL,
+  status ENUM('open', 'closed') NOT NULL DEFAULT 'open',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_message_threads_owner_updated (owner_user_id, updated_at),
+  CONSTRAINT fk_message_threads_owner FOREIGN KEY (owner_user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS messages (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  thread_id INT NOT NULL,
+  sender_id INT NOT NULL,
+  body TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  read_at TIMESTAMP NULL,
+  INDEX idx_messages_thread_id (thread_id, id),
+  CONSTRAINT fk_messages_thread FOREIGN KEY (thread_id) REFERENCES message_threads(id) ON DELETE CASCADE,
+  CONSTRAINT fk_messages_sender FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS organization_settings (
+  id TINYINT PRIMARY KEY,
+  organization_name VARCHAR(255) NOT NULL,
+  contact_email VARCHAR(255) NOT NULL,
+  currency CHAR(3) NOT NULL DEFAULT 'UGX',
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+INSERT INTO organization_settings (id, organization_name, contact_email, currency)
+VALUES (1, 'Kasanja Children''s Home', 'kasanjachildrenshome@gmail.com', 'UGX')
+ON DUPLICATE KEY UPDATE id = VALUES(id);
+
 -- Create children table
 CREATE TABLE IF NOT EXISTS children (
   id INT PRIMARY KEY AUTO_INCREMENT,

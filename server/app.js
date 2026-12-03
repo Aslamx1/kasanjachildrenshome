@@ -15,6 +15,7 @@ const namecheapServicesRoutes = require('./routes/namecheap-services');
 const migrateRoutes = require('./routes/migrate');
 const adminDataRoutes = require('./routes/admin-data');
 const publicContentRoutes = require('./routes/public-content');
+const messagesRoutes = require('./routes/messages');
 
 function createApp({ serveStatic = false } = {}) {
   const app = express();
@@ -37,6 +38,7 @@ function createApp({ serveStatic = false } = {}) {
   app.use('/api/namecheap-services', namecheapServicesRoutes);
   app.use('/api/migrate', migrateRoutes);
   app.use('/api/admin-data', adminDataRoutes);
+  app.use('/api/messages', messagesRoutes);
   app.use('/api', publicContentRoutes);
 
   app.get('/api/health', (req, res) => {

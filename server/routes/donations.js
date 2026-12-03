@@ -4,7 +4,7 @@ const pool = require('../config/database');
 const { verifyToken, checkRole } = require('../middleware/auth');
 
 // Get all donations
-router.get('/', verifyToken, async (req, res) => {
+router.get('/', verifyToken, checkRole(['admin']), async (req, res) => {
   try {
     const conn = await pool.getConnection();
     const [donations] = await conn.query(
@@ -18,7 +18,7 @@ router.get('/', verifyToken, async (req, res) => {
 });
 
 // Get donation stats
-router.get('/stats/summary', verifyToken, async (req, res) => {
+router.get('/stats/summary', verifyToken, checkRole(['admin']), async (req, res) => {
   try {
     const conn = await pool.getConnection();
     const [stats] = await conn.query(`

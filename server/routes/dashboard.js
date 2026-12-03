@@ -1,10 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../config/database');
-const { verifyToken } = require('../middleware/auth');
+const { verifyToken, checkRole } = require('../middleware/auth');
+
+router.use(verifyToken, checkRole(['admin']));
 
 // Get dashboard overview
-router.get('/overview', verifyToken, async (req, res) => {
+router.get('/overview', async (req, res) => {
   let conn;
   try {
     conn = await pool.getConnection();
@@ -31,7 +33,7 @@ router.get('/overview', verifyToken, async (req, res) => {
 });
 
 // Get activity stream
-router.get('/activity', verifyToken, async (req, res) => {
+router.get('/activity', async (req, res) => {
   let conn;
   try {
     conn = await pool.getConnection();
@@ -60,7 +62,7 @@ router.get('/activity', verifyToken, async (req, res) => {
 });
 
 // Get user registrations (all users who have created accounts)
-router.get('/user-registrations', verifyToken, async (req, res) => {
+router.get('/user-registrations', async (req, res) => {
   let conn;
   try {
     conn = await pool.getConnection();
@@ -90,7 +92,7 @@ router.get('/user-registrations', verifyToken, async (req, res) => {
 });
 
 // Get recently registered users (last 7 days)
-router.get('/user-registrations/recent', verifyToken, async (req, res) => {
+router.get('/user-registrations/recent', async (req, res) => {
   let conn;
   try {
     conn = await pool.getConnection();

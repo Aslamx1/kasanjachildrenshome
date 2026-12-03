@@ -3,6 +3,9 @@ let currentUser = null;
 let accountDashboardData = null;
 let accountDashboardRequest = null;
 let accountDashboardGeneration = 0;
+let activeMessageThreadId = null;
+let messageRefreshTimer = null;
+let messageThreadCache = [];
 let selectedLoginRole = 'admin';
 let payAmount = 25000;
 let payMethod = 'airtel';
@@ -630,7 +633,7 @@ function showPage(id) {
   }
 
   // Handle sidebar, top nav, bottom nav, and footer visibility for clean full-screen experience
-  const authDashPages = ['login', 'register', 'admin', 'staff', 'donor', 'volunteer', 'engineer'];
+  const authDashPages = ['login', 'register', 'admin', 'staff', 'donor', 'volunteer', 'engineer', 'messages'];
   const sidebar = document.querySelector('.sidebar');
   const mainNav = document.getElementById('main-nav');
   const bottomNav = document.querySelector('.bottom-nav');
@@ -671,8 +674,33 @@ function showPage(id) {
   window.scrollTo(0, 0);
   
   if (id === 'donor') showPortal('overview');
-  if (id === 'admin') showAdmin('overview');
+  if (id === 'admin') {
+    const adminName = currentUser?.name || 'Administrator';
+    const nameElement = document.getElementById('admin-user-name');
+    const avatarElement = document.getElementById('admin-avatar');
+    if (nameElement) nameElement.textContent = adminName;
+    if (avatarElement) avatarElement.textContent = initialsForName(adminName);
+    showAdmin('overview');
+  }
   if (id === 'donor' || id === 'volunteer') loadAccountDashboard();
+  const messageDashboardPages = ['admin', 'staff', 'donor', 'volunteer', 'messages'];
+  if (messageDashboardPages.includes(id) && currentUser && currentUser.role !== 'engineer') {
+    loadMessageThreads();
+    if (!messageRefreshTimer) {
+      messageRefreshTimer = setInterval(() => {
+        const activePage = document.querySelector('.page.active')?.id;
+        if (!messageDashboardPages.includes(activePage?.replace('page-', ''))) return;
+        if (activePage === 'page-messages' && activeMessageThreadId) {
+          openMessageThread(activeMessageThreadId);
+        } else {
+          loadMessageThreads();
+        }
+      }, 30000);
+    }
+  } else if (messageRefreshTimer) {
+    clearInterval(messageRefreshTimer);
+    messageRefreshTimer = null;
+  }
   if (id === 'blog') renderBlogPosts();
   if (id === 'engineer') updateEngineerStatus();
 
@@ -699,6 +727,10 @@ function showAdmin(id, trigger) {
 }
 
 function showPortal(id) {
+  if (id === 'updates') {
+    openMessagesPage();
+    return;
+  }
   const donorPage = document.getElementById('page-donor');
   const sectionNames = {
     overview: 'Your impact',
@@ -725,6 +757,255 @@ function showPortal(id) {
   donorPage?.querySelector('.donor-account-main')?.scrollTo({ top: 0, behavior: 'smooth' });
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (!accountDashboardData) loadAccountDashboard();
+}
+
+function openMessagesPage(trigger) {
+  const role = currentUser?.role || 'donor';
+  document.querySelectorAll('.admin-nav-btn, .nav-btn-3d').forEach(button => button.classList.remove('active'));
+  if (trigger) trigger.classList.add('active');
+  document.querySelectorAll('#page-donor [data-portal]').forEach(button => {
+    const active = role === 'donor' && button.dataset.portal === 'updates';
+    button.classList.toggle('active', active);
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+
+  const admin = role === 'admin';
+  const roleLabel = document.getElementById('message-role-label');
+  const title = document.getElementById('message-center-title');
+  const intro = document.getElementById('message-inbox-intro');
+  const newButton = document.getElementById('message-new-button');
+  const userLabel = document.getElementById('message-current-user');
+  if (roleLabel) roleLabel.textContent = admin ? 'ADMIN TEAM' : 'PRIVATE SUPPORT';
+  if (title) title.textContent = admin ? 'Team inbox' : 'Messages';
+  if (intro) intro.textContent = admin
+    ? 'Private conversations from KCH staff, donors, and volunteers.'
+    : 'Your private conversations with the KCH team.';
+  if (newButton) newButton.hidden = admin;
+  if (userLabel) userLabel.textContent = currentUser?.name || '';
+
+  activeMessageThreadId = null;
+  showPage('messages');
+}
+
+function returnFromMessages() {
+  const role = currentUser?.role;
+  showPage(role === 'admin' ? 'admin' : role === 'volunteer' ? 'volunteer' : role === 'donor' ? 'donor' : 'staff');
+}
+
+async function loadMessageThreads() {
+  const list = document.getElementById('message-thread-list');
+  if (!list) return;
+  list.innerHTML = '<p class="message-list-state">Loading conversations…</p>';
+  try {
+    const threads = await apiCall('/messages');
+    if (!Array.isArray(threads)) throw new Error('The server returned an invalid conversation list.');
+    messageThreadCache = threads;
+    const unreadTotal = threads.reduce((total, thread) => total + Number(thread.unread_count || 0), 0);
+    updateMessageUnreadIndicators(unreadTotal);
+    if (!threads.length) {
+      list.innerHTML = `<p class="message-list-state">${currentUser?.role === 'admin'
+        ? 'No conversations yet.'
+        : 'No messages yet. Start a conversation with the KCH team.'}</p>`;
+      return;
+    }
+
+    list.innerHTML = threads.map(thread => {
+      const selected = String(thread.id) === String(activeMessageThreadId);
+      const unread = Number(thread.unread_count || 0);
+      return `
+        <button class="message-thread-item${selected ? ' active' : ''}" type="button"
+          aria-current="${selected ? 'true' : 'false'}"
+          onclick="openMessageThread('${escapeHTML(thread.id)}')">
+          <span class="message-thread-avatar" aria-hidden="true">${escapeHTML(initialsForName(thread.participant_name))}</span>
+          <span class="message-thread-item-copy">
+            <span class="message-thread-item-top">
+              <strong>${escapeHTML(currentUser?.role === 'admin' ? thread.participant_name : 'KCH Team')}</strong>
+              <time>${escapeHTML(formatMessageDate(thread.last_message_at || thread.updated_at))}</time>
+            </span>
+            <span class="message-thread-item-subject">${escapeHTML(thread.subject)}</span>
+            <span class="message-thread-preview">${escapeHTML(thread.last_message || '')}</span>
+          </span>
+          ${unread ? `<span class="message-unread-badge">${unread}</span>` : ''}
+        </button>
+      `;
+    }).join('');
+  } catch (error) {
+    console.error('Loading message list failed:', error);
+    list.innerHTML = `<p class="message-list-state is-error">Could not load messages: ${escapeHTML(error.message)}</p>`;
+  }
+}
+
+function updateMessageUnreadIndicators(count) {
+  ['admin-unread-count', 'staff-unread-count', 'staff-nav-unread-count', 'volunteer-unread-count', 'donor-unread-count'].forEach(id => {
+    const element = document.getElementById(id);
+    if (!element) return;
+    element.textContent = count ? String(count) : '';
+    if (element.id === 'admin-unread-count') element.hidden = !count;
+  });
+}
+
+function startNewMessage() {
+  if (currentUser?.role === 'admin') return;
+  activeMessageThreadId = null;
+  const empty = document.getElementById('message-empty-state');
+  const active = document.getElementById('message-active-thread');
+  const subjectField = document.getElementById('message-subject-field');
+  const subject = document.getElementById('message-thread-subject');
+  const participant = document.getElementById('message-thread-participant');
+  const status = document.getElementById('message-thread-status');
+  const content = document.getElementById('message-thread-content');
+  const form = document.getElementById('message-reply-form');
+  const send = document.getElementById('message-send-button');
+  if (empty) empty.hidden = true;
+  if (active) active.hidden = false;
+  if (subject) subject.textContent = 'New message';
+  if (participant) participant.textContent = 'TO THE KCH TEAM';
+  if (content) content.innerHTML = '<p class="message-compose-hint">Send a private message to the KCH administration team. A team member will reply here.</p>';
+  if (subjectField) subjectField.hidden = false;
+  if (status) status.hidden = true;
+  if (send) send.textContent = 'Send message';
+  document.getElementById('message-subject')?.focus();
+  document.querySelectorAll('.message-thread-item').forEach(button => button.classList.remove('active'));
+  form?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function openMessageThread(threadId) {
+  activeMessageThreadId = threadId;
+  const empty = document.getElementById('message-empty-state');
+  const active = document.getElementById('message-active-thread');
+  const content = document.getElementById('message-thread-content');
+  if (empty) empty.hidden = true;
+  if (active) active.hidden = false;
+  if (content) content.innerHTML = '<p class="message-list-state">Loading conversation…</p>';
+  try {
+    const result = await apiCall(`/messages/${encodeURIComponent(threadId)}`);
+    if (!result?.thread || !Array.isArray(result.messages)) {
+      throw new Error('The server returned an invalid conversation.');
+    }
+    renderMessageThread(result);
+    await loadMessageThreads();
+  } catch (error) {
+    console.error('Loading conversation failed:', error);
+    if (content) content.innerHTML = `<p class="message-list-state is-error">Could not load this conversation: ${escapeHTML(error.message)}</p>`;
+  }
+}
+
+function renderMessageThread(result) {
+  const { thread, messages } = result;
+  const subject = document.getElementById('message-thread-subject');
+  const participant = document.getElementById('message-thread-participant');
+  const content = document.getElementById('message-thread-content');
+  const status = document.getElementById('message-thread-status');
+  const subjectField = document.getElementById('message-subject-field');
+  const send = document.getElementById('message-send-button');
+  const admin = currentUser?.role === 'admin';
+  if (subject) subject.textContent = thread.subject;
+  if (participant) participant.textContent = admin
+    ? `${thread.participant_name} · ${thread.participant_role}`
+    : 'PRIVATE CONVERSATION WITH KCH';
+  if (subjectField) subjectField.hidden = true;
+  if (status) {
+    status.hidden = !admin;
+    status.textContent = thread.status === 'closed' ? 'Reopen conversation' : 'Close conversation';
+    status.dataset.status = thread.status;
+  }
+  if (send) send.textContent = 'Send reply';
+  if (content) {
+    content.innerHTML = messages.length ? messages.map(message => {
+      const own = String(message.sender_id) === String(currentUser?.id);
+      return `
+        <article class="message-bubble${own ? ' is-mine' : ''}">
+          <div class="message-bubble-meta">
+            <strong>${escapeHTML(message.sender_name)}</strong>
+            <span>${escapeHTML(message.sender_role)}</span>
+            <time>${escapeHTML(formatMessageDate(message.created_at, true))}</time>
+          </div>
+          <p>${escapeHTML(message.body)}</p>
+        </article>
+      `;
+    }).join('') : '<p class="message-list-state">No messages in this conversation yet.</p>';
+    content.scrollTop = content.scrollHeight;
+  }
+  document.querySelectorAll('.message-thread-item').forEach(button => {
+    const selected = button.getAttribute('onclick')?.includes(`'${thread.id}'`);
+    button.classList.toggle('active', Boolean(selected));
+  });
+}
+
+async function sendMessage(event) {
+  event.preventDefault();
+  const bodyInput = document.getElementById('message-body');
+  const subjectInput = document.getElementById('message-subject');
+  const button = document.getElementById('message-send-button');
+  const body = bodyInput?.value.trim();
+  const subject = subjectInput?.value.trim();
+  if (!body) {
+    showToast('Write a message before sending.', 'error');
+    return;
+  }
+  if (!activeMessageThreadId && !subject) {
+    showToast('Add a subject before starting a conversation.', 'error');
+    return;
+  }
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'Sending…';
+  }
+  try {
+    if (activeMessageThreadId) {
+      await apiCall(`/messages/${encodeURIComponent(activeMessageThreadId)}/replies`, 'POST', { body });
+      if (bodyInput) bodyInput.value = '';
+      await openMessageThread(activeMessageThreadId);
+      showToast('Reply sent.', 'success');
+    } else {
+      const created = await apiCall('/messages', 'POST', { subject, body });
+      if (!created?.id) throw new Error('The server did not confirm the new conversation.');
+      if (bodyInput) bodyInput.value = '';
+      if (subjectInput) subjectInput.value = '';
+      await loadMessageThreads();
+      await openMessageThread(created.id);
+      showToast('Message sent to KCH.', 'success');
+    }
+  } catch (error) {
+    console.error('Sending message failed:', error);
+    showToast(`Could not send message: ${error.message}`, 'error');
+  } finally {
+    if (button) button.disabled = false;
+    if (button) button.textContent = activeMessageThreadId ? 'Send reply' : 'Send message';
+  }
+}
+
+async function toggleMessageThreadStatus() {
+  const button = document.getElementById('message-thread-status');
+  const status = button?.dataset.status === 'closed' ? 'open' : 'closed';
+  if (!activeMessageThreadId || !button) return;
+  button.disabled = true;
+  try {
+    await apiCall(`/messages/${encodeURIComponent(activeMessageThreadId)}`, 'PATCH', { status });
+    await openMessageThread(activeMessageThreadId);
+    showToast(`Conversation ${status}.`, 'success');
+  } catch (error) {
+    console.error('Updating conversation status failed:', error);
+    showToast(`Could not update conversation: ${error.message}`, 'error');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function initialsForName(value) {
+  return String(value || 'KCH').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
+}
+
+function formatMessageDate(value, includeTime = false) {
+  if (!value) return '';
+  const normalized = String(value).includes(' ') ? String(value).replace(' ', 'T') : String(value);
+  const date = new Date(normalized);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleString([], includeTime
+    ? { dateStyle: 'medium', timeStyle: 'short' }
+    : { month: 'short', day: 'numeric' });
 }
 
 async function loadAccountDashboard() {
@@ -2133,27 +2414,27 @@ function showAdmin(sectionId, trigger) {
 
   // 4. Enterprise Module Breadcrumb Names
   const names = {
-    overview: '1. Main Overview & Live Pulse',
-    donations: '2. General Donation Engine',
-    recurring: '3. Recurring Giving & Subscriptions',
-    campaigns: '4. Campaign & Appeal Builder',
-    p2p: '5. Peer-to-Peer Fundraising Hub',
-    children: '6. Sponsor-a-Child Profiles',
-    matching: '7. Sponsorship Matching & Ledger',
-    correspondence: '8. Moderated Supporter Correspondence',
-    crm: '9. Constituent Relationship Manager (CRM)',
-    cases: '10. Beneficiary Case Management',
-    volunteers: '11. Volunteer Onboarding & Roster',
-    scheduling: '12. Volunteer Scheduling & Shift Logs',
-    cms: '13. Content Management System (CMS)',
-    events: '14. Public Event & Ticket Coordinator',
-    inventory: '15. Inventory & Asset Control',
-    logistics: '16. Logistics & Supply Distribution',
-    budget: '17. Operational Budget & Expense Tracker',
-    grants: '18. Grant Compliance & Tracking',
-    governance: '19. Governance, Roles, & Permissions',
-    privacy: '20. Data Privacy & Redaction Center',
-    'manage-staff': 'Staff Administration'
+    overview: 'Live Overview',
+    donations: 'Donation Ledger',
+    campaigns: 'Campaigns',
+    sponsorships: 'Sponsorships',
+    peertopeer: 'Peer Fundraising',
+    events: 'Events',
+    children: 'Children',
+    staff: 'Staff & CRM',
+    registrations: 'User Registrations',
+    volunteers: 'Volunteers',
+    messages: 'Messages',
+    inventory: 'Inventory',
+    logistics: 'Logistics',
+    budget: 'Budget',
+    blog: 'Blog',
+    gallery: 'Gallery',
+    correspondence: 'Letters & Media',
+    grants: 'Grants',
+    'manage-staff': 'Staff Administration',
+    roles: 'Roles & Privacy',
+    settings: 'Settings'
   };
 
   const breadcrumb = document.getElementById('breadcrumb-current');
@@ -2212,6 +2493,7 @@ function refreshAdminModule(id) {
   if (id === 'grants') renderAdminResourceTable('grants');
   if (id === 'sponsorships') renderAdminResourceTable('sponsorships');
   if (id === 'roles') renderAdminRolesTable();
+  if (id === 'settings') loadOrganizationSettings();
   if (id === 'cms') {
     renderAdminBlogPosts();
     renderGalleryTable();
@@ -2508,6 +2790,50 @@ async function renderAdminRolesTable() {
   } catch (error) {
     console.error('Loading roles failed:', error);
     setAdminTableMessage(tbody, 5, `Could not load roles: ${error.message}`);
+  }
+}
+
+async function loadOrganizationSettings() {
+  const form = document.getElementById('organization-settings-form');
+  if (!form) return;
+  const button = document.getElementById('organization-settings-save');
+  if (button) button.disabled = true;
+  try {
+    const settings = await apiCall('/admin-data/settings');
+    document.getElementById('organization-setting-name').value = settings.organization_name || '';
+    document.getElementById('organization-setting-email').value = settings.contact_email || '';
+    document.getElementById('organization-setting-currency').value = settings.currency || 'UGX';
+  } catch (error) {
+    console.error('Loading organization settings failed:', error);
+    showToast(`Could not load settings: ${error.message}`, 'error');
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+async function saveOrganizationSettings(event) {
+  event.preventDefault();
+  const button = document.getElementById('organization-settings-save');
+  const payload = {
+    organization_name: document.getElementById('organization-setting-name')?.value.trim(),
+    contact_email: document.getElementById('organization-setting-email')?.value.trim(),
+    currency: document.getElementById('organization-setting-currency')?.value
+  };
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'Saving…';
+  }
+  try {
+    await apiCall('/admin-data/settings', 'PUT', payload);
+    showToast('Organization settings saved.', 'success');
+  } catch (error) {
+    console.error('Saving organization settings failed:', error);
+    showToast(`Could not save settings: ${error.message}`, 'error');
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = 'Save Settings';
+    }
   }
 }
 

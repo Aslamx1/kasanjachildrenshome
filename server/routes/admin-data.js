@@ -157,6 +157,56 @@ const resources = {
 
 router.use(verifyToken, checkRole(['admin']));
 
+router.get('/settings', async (req, res) => {
+  let connection;
+  try {
+    connection = await pool.getConnection();
+    const [rows] = await connection.query('SELECT organization_name, contact_email, currency FROM organization_settings WHERE id = 1');
+    res.json(rows[0] || {
+      organization_name: "Kasanja Children's Home",
+      contact_email: 'kasanjachildrenshome@gmail.com',
+      currency: 'UGX'
+    });
+  } catch (error) {
+    console.error('Get organization settings error:', error);
+    res.status(500).json({ message: 'Failed to load organization settings.' });
+  } finally {
+    if (connection) connection.release();
+  }
+});
+
+router.put('/settings', async (req, res) => {
+  const { organization_name: name, contact_email: email, currency } = req.body || {};
+  const allowedCurrencies = new Set(['UGX', 'USD', 'EUR', 'GBP']);
+  if (typeof name !== 'string' || !name.trim() || name.trim().length > 255 ||
+      typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+      !allowedCurrencies.has(currency)) {
+    return res.status(400).json({ message: 'Enter an organization name, a valid contact email, and a supported currency.' });
+  }
+
+  let connection;
+  try {
+    connection = await pool.getConnection();
+    await connection.query(
+      'UPDATE organization_settings SET organization_name = ?, contact_email = ?, currency = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 1',
+      [name.trim(), email.trim(), currency]
+    );
+    const [rows] = await connection.query('SELECT id FROM organization_settings WHERE id = 1');
+    if (!rows.length) {
+      await connection.query(
+        'INSERT INTO organization_settings (id, organization_name, contact_email, currency) VALUES (1, ?, ?, ?)',
+        [name.trim(), email.trim(), currency]
+      );
+    }
+    res.json({ message: 'Organization settings saved.' });
+  } catch (error) {
+    console.error('Save organization settings error:', error);
+    res.status(500).json({ message: 'Failed to save organization settings.' });
+  } finally {
+    if (connection) connection.release();
+  }
+});
+
 router.get('/roles', async (req, res) => {
   let connection;
   try {
