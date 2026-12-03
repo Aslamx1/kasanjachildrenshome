@@ -103,9 +103,8 @@ const apiServer = createServer(async (nodeRequest, nodeResponse) => {
 apiServer.listen(apiServerPort);
 
 const apiHandler = httpServerHandler({ port: apiServerPort });
-export default {
-  fetch: apiHandler.fetch.bind(apiHandler),
-  async scheduled(controller, runtime, ctx) {
-    ctx.waitUntil(syncPendingAirtelPayments(runtime));
-  }
+apiHandler.scheduled = async (controller, runtime, ctx) => {
+  ctx.waitUntil(syncPendingAirtelPayments(runtime));
 };
+
+export default apiHandler;
