@@ -700,9 +700,22 @@ function showAdmin(id, trigger) {
 
 function showPortal(id) {
   const donorPage = document.getElementById('page-donor');
+  const sectionNames = {
+    overview: 'Your impact',
+    history: 'Donation history',
+    child: 'Sponsored children',
+    sponsorship: 'Sponsorships',
+    profile: 'Profile',
+    updates: 'Messages',
+    settings: 'Account settings',
+    notifications: 'Notifications',
+    fundraiser: 'Fundraising'
+  };
   donorPage?.querySelectorAll('.admin-view-3d, .portal-page').forEach(view => view.classList.remove('active'));
   const el = document.getElementById('pp-' + id);
   if (el) el.classList.add('active');
+  const currentSection = donorPage?.querySelector('#donor-current-section');
+  if (currentSection && sectionNames[id]) currentSection.textContent = sectionNames[id];
   donorPage?.querySelectorAll('[data-portal]').forEach(button => {
     const active = button.dataset.portal === id;
     button.classList.toggle('active', active);

@@ -1776,18 +1776,9 @@
       </div>
       
       <nav class="admin-nav-3d" aria-label="Account navigation">
-        <div class="nav-section-3d">YOUR ACCOUNT</div>
+        <div class="nav-section-3d">ACCOUNT</div>
         <button class="nav-btn-3d active" data-portal="overview" aria-current="page" onclick="showPortal('overview')">
           <span class="nav-icon-3d" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span> My Account
-        </button>
-        <button class="nav-btn-3d" data-portal="history" onclick="showPortal('history')">
-          <span class="nav-icon-3d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span> Donation History
-        </button>
-        <button class="nav-btn-3d" data-portal="child" onclick="showPortal('child')">
-          <span class="nav-icon-3d" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3.5 20v-1a5.5 5.5 0 0 1 11 0v1"/><path d="M16 8.5a3 3 0 0 1 0 5.8"/><path d="M17 16.5a5 5 0 0 1 3.5 4"/></svg></span> My Sponsored Child
-        </button>
-        <button class="nav-btn-3d" data-portal="sponsorship" onclick="showPortal('sponsorship')">
-          <span class="nav-icon-3d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg></span> Sponsorship Records
         </button>
         <button class="nav-btn-3d" data-portal="profile" onclick="showPortal('profile')">
           <span class="nav-icon-3d" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></span> Profile
@@ -1795,10 +1786,19 @@
         <button class="nav-btn-3d" data-portal="updates" onclick="showPortal('updates')">
           <span class="nav-icon-3d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4 8.8 8.8 0 0 1-4-.9L3 21l1.7-4.1a8.2 8.2 0 1 1 16.3-5.4Z"/><path d="M8 10h8M8 14h5"/></svg></span> Updates &amp; Messages
         </button>
+        <button class="nav-btn-3d" data-portal="settings" onclick="showPortal('settings')">
+          <span class="nav-icon-3d" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.7 1.7 0 1 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 1 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 1 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2.4a1.7 1.7 0 1 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 1 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.5Z"/></svg></span> Account Settings
+        </button>
+        <button class="nav-btn-3d" data-portal="notifications" onclick="showPortal('notifications')">
+          <span class="nav-icon-3d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span> Notifications
+        </button>
         
-        <div class="nav-section-3d donor-support-label">SUPPORT</div>
+        <div class="nav-section-3d donor-support-label">GIVE &amp; CONNECT</div>
         <button class="nav-btn-3d" onclick="showPage('donate')">
           <span class="nav-icon-3d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-8-4.4-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.6-8 11-8 11Z"/></svg></span> Make a Donation
+        </button>
+        <button class="nav-btn-3d" data-portal="fundraiser" onclick="showPortal('fundraiser')">
+          <span class="nav-icon-3d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg></span> Start a Fundraiser
         </button>
         <button class="nav-btn-3d logout" onclick="handleLogout()">
           <span class="nav-icon-3d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></span> Logout
@@ -1809,11 +1809,12 @@
     <!-- Donor Main -->
     <main class="admin-main-3d donor-account-main">
       <header class="admin-top-bar-3d">
-        <div class="breadcrumb-3d">Supporter space <span aria-hidden="true">/</span> My impact</div>
+        <div class="breadcrumb-3d">Supporter space <span aria-hidden="true">/</span> <span id="donor-current-section">Your impact</span></div>
         <div class="admin-profile-3d">
           <div class="admin-status-3d"><span class="status-dot"></span> Signed in</div>
           <span class="donor-account-name" id="donor-account-name"></span>
           <div class="admin-avatar-3d" id="donor-avatar" aria-hidden="true">K</div>
+          <button class="donor-header-cta" type="button" onclick="showPage('donate')">Make a donation</button>
           <button class="donor-mobile-logout" type="button" onclick="handleLogout()">Log out</button>
         </div>
       </header>
@@ -1822,20 +1823,20 @@
         <button type="button" class="donor-mobile-nav-item active" data-portal="overview" aria-current="page" onclick="showPortal('overview')">
           <span class="donor-mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span><span>Overview</span>
         </button>
-        <button type="button" class="donor-mobile-nav-item" data-portal="history" onclick="showPortal('history')">
-          <span class="donor-mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span><span>History</span>
-        </button>
-        <button type="button" class="donor-mobile-nav-item" data-portal="child" onclick="showPortal('child')">
-          <span class="donor-mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3.5 20v-1a5.5 5.5 0 0 1 11 0v1"/><path d="M16 8.5a3 3 0 0 1 0 5.8"/><path d="M17 16.5a5 5 0 0 1 3.5 4"/></svg></span><span>My child</span>
-        </button>
-        <button type="button" class="donor-mobile-nav-item" data-portal="sponsorship" onclick="showPortal('sponsorship')">
-          <span class="donor-mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg></span><span>Sponsor</span>
-        </button>
         <button type="button" class="donor-mobile-nav-item" data-portal="profile" onclick="showPortal('profile')">
           <span class="donor-mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></span><span>Profile</span>
         </button>
         <button type="button" class="donor-mobile-nav-item" data-portal="updates" onclick="showPortal('updates')">
           <span class="donor-mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4 8.8 8.8 0 0 1-4-.9L3 21l1.7-4.1a8.2 8.2 0 1 1 16.3-5.4Z"/><path d="M8 10h8M8 14h5"/></svg></span><span>Updates</span>
+        </button>
+        <button type="button" class="donor-mobile-nav-item" data-portal="settings" onclick="showPortal('settings')">
+          <span class="donor-mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 1 0 2.4 2.4M4.6 15a1.7 1.7 0 1 1-2.4 2.4M19.4 9a1.7 1.7 0 1 1 2.4-2.4M4.6 9a1.7 1.7 0 1 0-2.4-2.4M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><span>Settings</span>
+        </button>
+        <button type="button" class="donor-mobile-nav-item" data-portal="notifications" onclick="showPortal('notifications')">
+          <span class="donor-mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span><span>Alerts</span>
+        </button>
+        <button type="button" class="donor-mobile-nav-item" data-portal="fundraiser" onclick="showPortal('fundraiser')">
+          <span class="donor-mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg></span><span>Fundraise</span>
         </button>
       </nav>
 
@@ -1843,7 +1844,7 @@
         <div class="donor-welcome">
           <div>
             <p class="donor-eyebrow">KASANJA CHILDREN'S HOME · SUPPORTER ACCOUNT</p>
-            <h1 class="view-title-3d">Your impact, in one place</h1>
+            <h1 class="view-title-3d">Your support, making a difference</h1>
             <p id="donor-welcome-copy">Your giving and sponsorship records from KCH.</p>
           </div>
           <button class="btn-report-3d donor-give-button" type="button" onclick="showPage('donate')">Make a donation</button>
@@ -1851,31 +1852,35 @@
 
         <div class="donor-data-message" id="donor-dashboard-message" role="status">Loading your account records…</div>
 
+        <section class="donor-profile-reminder" aria-labelledby="donor-profile-reminder-title">
+          <span class="donor-reminder-icon" aria-hidden="true">!</span>
+          <div>
+            <h2 id="donor-profile-reminder-title">Keep your supporter details up to date</h2>
+            <p>Your account shows the details currently held by KCH. Contact our team if you need to change your name or email.</p>
+          </div>
+          <button class="donor-reminder-action" type="button" onclick="showPortal('profile')">View profile <span aria-hidden="true">→</span></button>
+        </section>
+
         <section class="donor-shortcuts" aria-labelledby="donor-shortcuts-title">
           <div class="donor-shortcuts-heading">
-            <h2 id="donor-shortcuts-title">Your account</h2>
-            <p>Quick links to the records and support you need.</p>
+            <h2 id="donor-shortcuts-title">A few ways to get involved</h2>
+            <p>Choose a next step that works for you.</p>
           </div>
           <div class="donor-shortcut-grid">
-            <button type="button" class="donor-shortcut" onclick="showPortal('history')">
-              <span class="donor-shortcut-icon" aria-hidden="true">↗</span>
-              <span><strong>Giving history</strong><small>Review recorded donations</small></span>
+            <button type="button" class="donor-shortcut" onclick="showPage('donate')">
+              <span class="donor-shortcut-icon" aria-hidden="true">♡</span>
+              <span><strong>Make a donation</strong><small>Support the children and KCH programs.</small></span>
+              <span class="donor-shortcut-arrow" aria-hidden="true">→</span>
             </button>
             <button type="button" class="donor-shortcut" onclick="showPortal('sponsorship')">
-              <span class="donor-shortcut-icon" aria-hidden="true">♡</span>
-              <span><strong>Sponsorships</strong><small>View linked KCH records</small></span>
+              <span class="donor-shortcut-icon" aria-hidden="true">♧</span>
+              <span><strong>View sponsorships</strong><small>Review sponsorship records linked to you.</small></span>
+              <span class="donor-shortcut-arrow" aria-hidden="true">→</span>
             </button>
-            <button type="button" class="donor-shortcut" onclick="showPortal('profile')">
-              <span class="donor-shortcut-icon" aria-hidden="true">◎</span>
-              <span><strong>Account profile</strong><small>Check your saved details</small></span>
-            </button>
-            <a class="donor-shortcut" href="mailto:kasanjachildrenshome@gmail.com">
-              <span class="donor-shortcut-icon" aria-hidden="true">?</span>
-              <span><strong>Contact KCH</strong><small>Get help with your account</small></span>
-            </a>
-            <button type="button" class="donor-shortcut" onclick="showPortal('updates')">
-              <span class="donor-shortcut-icon" aria-hidden="true">✉</span>
-              <span><strong>Updates &amp; messages</strong><small>See available account updates</small></span>
+            <button type="button" class="donor-shortcut" onclick="showPage('donations-page')">
+              <span class="donor-shortcut-icon" aria-hidden="true">✦</span>
+              <span><strong>Explore KCH's work</strong><small>See how community support makes a difference.</small></span>
+              <span class="donor-shortcut-arrow" aria-hidden="true">→</span>
             </button>
           </div>
         </section>
@@ -1907,7 +1912,7 @@
           <section class="data-panel-3d donor-data-panel">
             <div class="panel-header-3d">
               <div>
-                <h3>Recent donations</h3>
+                <h3>Your Impact &amp; Giving History</h3>
                 <p>Updates from the KCH donation records.</p>
               </div>
               <button class="panel-link-3d" type="button" onclick="showPortal('history')">View history</button>
@@ -1924,8 +1929,8 @@
           <section class="data-panel-3d donor-data-panel">
             <div class="panel-header-3d">
               <div>
-                <h3>Your sponsorships</h3>
-                <p>Only records linked to your account are shown.</p>
+                <h3>Child Sponsorships</h3>
+                <p>Only KCH records linked to your account are shown.</p>
               </div>
             </div>
             <div class="donor-record-list" id="donor-sponsorship-preview">
@@ -1933,6 +1938,32 @@
             </div>
           </section>
         </div>
+
+        <section class="donor-dashboard-lower" aria-label="Messages and KCH updates">
+          <div class="data-panel-3d donor-data-panel">
+            <div class="panel-header-3d">
+              <div>
+                <h3>Messages &amp; KCH updates</h3>
+                <p>Stay connected with your supporter account.</p>
+              </div>
+              <button class="panel-link-3d" type="button" onclick="showPortal('updates')">Open messages</button>
+            </div>
+            <div class="donor-inline-empty">
+              <span class="donor-shortcut-icon" aria-hidden="true">✉</span>
+              <div><strong>No account messages yet</strong><p>KCH has not added messages or progress reports to the account system.</p></div>
+            </div>
+          </div>
+          <div class="data-panel-3d donor-data-panel">
+            <div class="panel-header-3d">
+              <div>
+                <h3>Community fundraising</h3>
+                <p>Bring your friends together to support children and families.</p>
+              </div>
+            </div>
+            <p class="donor-panel-copy">KCH's supporter portal does not create online fundraising pages yet. Contact our team to discuss your fundraising idea.</p>
+            <button class="donor-contact-link donor-text-button" type="button" onclick="showPortal('fundraiser')">Talk to KCH <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
       </div>
 
       <div class="portal-page donor-portal-page" id="pp-history">
@@ -2015,6 +2046,57 @@
             <h2>No account messages yet</h2>
             <p>KCH does not currently store inbox messages, child progress reports, or notification history in this account. We will not display sample messages or updates.</p>
             <a class="donor-contact-link" href="mailto:kasanjachildrenshome@gmail.com">Contact KCH directly</a>
+          </section>
+        </div>
+      </div>
+
+      <div class="portal-page donor-portal-page" id="pp-settings">
+        <div class="donor-portal-content">
+          <div class="donor-section-heading">
+            <p class="donor-eyebrow">YOUR ACCOUNT</p>
+            <h1>Account settings</h1>
+            <p>Manage your supporter account with help from the KCH team.</p>
+          </div>
+          <section class="donor-profile-card donor-settings-card" aria-label="Account settings">
+            <div>
+              <h2>Personal details</h2>
+              <p>Review the name and email address associated with your account.</p>
+              <button class="donor-contact-link donor-text-button" type="button" onclick="showPortal('profile')">View account profile <span aria-hidden="true">→</span></button>
+            </div>
+            <div>
+              <h2>Login and account help</h2>
+              <p>For help changing your login details or securing your account, contact KCH. Never send your password by email.</p>
+              <a class="donor-contact-link" href="mailto:kasanjachildrenshome@gmail.com?subject=Supporter%20account%20help">Contact KCH securely</a>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="portal-page donor-portal-page" id="pp-notifications">
+        <div class="donor-portal-content">
+          <div class="donor-section-heading">
+            <p class="donor-eyebrow">STAY INFORMED</p>
+            <h1>Notifications</h1>
+            <p>Important information about your KCH supporter account.</p>
+          </div>
+          <section class="donor-update-note" aria-live="polite">
+            <h2>No notifications yet</h2>
+            <p>There are no account notifications to show. KCH has not enabled a notification history or preference manager in the supporter portal.</p>
+          </section>
+        </div>
+      </div>
+
+      <div class="portal-page donor-portal-page" id="pp-fundraiser">
+        <div class="donor-portal-content">
+          <div class="donor-section-heading">
+            <p class="donor-eyebrow">GIVE TOGETHER</p>
+            <h1>Start a fundraiser</h1>
+            <p>Bring your community together to support Kasanja Children's Home.</p>
+          </div>
+          <section class="donor-update-note donor-fundraiser-card">
+            <h2>Let's plan it together</h2>
+            <p>Online fundraiser pages are not available in the KCH portal yet. Tell us what you have in mind and our team will help you plan a safe way to collect and send contributions.</p>
+            <a class="donor-contact-link" href="mailto:kasanjachildrenshome@gmail.com?subject=Community%20fundraising%20with%20KCH">Contact KCH about fundraising <span aria-hidden="true">→</span></a>
           </section>
         </div>
       </div>
