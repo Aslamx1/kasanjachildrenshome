@@ -20,6 +20,9 @@ const messagesRoutes = require('./routes/messages');
 function createApp({ serveStatic = false } = {}) {
   const app = express();
 
+  app.get('/__express_bridge_probe', (req, res) => res.end('express-plain-ok'));
+  app.get('/__express_json_probe', (req, res) => res.json({ ok: true }));
+
   app.use(helmet());
   app.use(morgan('dev'));
   app.use(express.json());
@@ -32,6 +35,8 @@ function createApp({ serveStatic = false } = {}) {
     res.setHeader('Cache-Control', 'no-store');
     next();
   });
+
+  app.get('/api/__express_middleware_probe', (req, res) => res.json({ ok: true }));
 
   app.use('/api/auth', authRoutes);
   app.use('/api/children', childrenRoutes);
