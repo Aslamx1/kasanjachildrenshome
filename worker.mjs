@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { env as bindings } from 'cloudflare:workers';
-import { httpServerHandler } from 'cloudflare:node';
+import { handleAsNodeRequest } from 'cloudflare:node';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { createAuthHandler } from './worker-auth.mjs';
@@ -14,7 +14,6 @@ const app = createApp();
 const apiServer = createServer(app);
 const apiServerPort = 3000;
 apiServer.listen(apiServerPort);
-const apiHandler = httpServerHandler({ port: apiServerPort });
 const handleAuthRequest = createAuthHandler({ bcrypt, jwt });
 const handleDashboardRequest = createDashboardHandler({ jwt });
 const handleAirtelPaymentRequest = createAirtelPaymentHandler();
@@ -27,7 +26,7 @@ export default {
     if (dashboardResponse) return dashboardResponse;
     const paymentResponse = await handleAirtelPaymentRequest(request, runtime);
     if (paymentResponse) return paymentResponse;
-    return apiHandler.fetch(request, runtime, ctx);
+    return handleAsNodeRequest(apiServerPort, request);
   },
   async scheduled(controller, runtime, ctx) {
     ctx.waitUntil(syncPendingAirtelPayments(runtime));
