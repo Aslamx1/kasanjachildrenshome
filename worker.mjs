@@ -68,6 +68,12 @@ async function createWorkerRequest(nodeRequest) {
 
 const apiServer = createServer(async (nodeRequest, nodeResponse) => {
   const pathname = new URL(nodeRequest.url || '/', 'https://kch.internal').pathname;
+  if (pathname === '/__node-bridge-check') {
+    nodeResponse.statusCode = 200;
+    nodeResponse.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    nodeResponse.end('node-bridge-ok');
+    return;
+  }
   const workerRouteHandler = getWorkerRouteHandler(nodeRequest.method || 'GET', pathname);
 
   if (!workerRouteHandler) {
